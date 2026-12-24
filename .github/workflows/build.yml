@@ -1,0 +1,261 @@
+name: Build APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Keep one signing key (needed for future updates)
+        run: |
+          if [ ! -f app.keystore ]; then
+            keytool -genkeypair -keystore app.keystore -storepass studytracker -keypass studytracker -alias app -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=StudyTracker"
+            git config user.name builder
+            git config user.email builder@users.noreply.github.com
+            git add app.keystore
+            git commit -m "Add signing key"
+            git push
+          fi
+      - name: Create Android project
+        run: |
+          J=p/app/src/main/java/com/omkar/studytracker
+          mkdir -p $J p/app/src/main/assets
+          cp app.keystore p/app/
+
+          python3 - <<'EOF'
+          s = open('index.html', encoding='utf-8').read()
+          i = s.upper().find('<!DOCTYPE', 20)
+          if i > 0:
+              s = s[:i] + '</body></html>'
+          open('p/app/src/main/assets/index.html', 'w', encoding='utf-8').write(s)
+          EOF
+
+          cat > p/settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          include ':app'
+          EOF
+
+          cat > p/app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '8.5.2' }
+          android {
+              namespace 'com.omkar.studytracker'
+              compileSdk 34
+              defaultConfig {
+                  applicationId 'com.omkar.studytracker'
+                  minSdk 26
+                  targetSdk 34
+                  versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+                  versionName '2.0'
+              }
+              signingConfigs { debug {
+                  storeFile file('app.keystore')
+                  storePassword 'studytracker'
+                  keyAlias 'app'
+                  keyPassword 'studytracker'
+              } }
+          }
+          EOF
+
+          cat > p/app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET"/>
+            <uses-permission android:name="android.permission.VIBRATE"/>
+            <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+            <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+            <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+            <application android:label="Study Tracker" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+              <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+                  android:windowSoftInputMode="adjustResize"
+                  android:configChanges="orientation|screenSize|keyboardHidden|uiMode">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN"/>
+                  <category android:name="android.intent.category.LAUNCHER"/>
+                </intent-filter>
+              </activity>
+              <service android:name=".FocusService" android:exported="false" android:foregroundServiceType="specialUse">
+                <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="study focus timer"/>
+              </service>
+              <receiver android:name=".AlertReceiver" android:exported="false"/>
+            </application>
+          </manifest>
+          EOF
+
+          cat > $J/MainActivity.java <<'EOF'
+          package com.omkar.studytracker;
+
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.webkit.*;
+
+          public class MainActivity extends Activity {
+              private WebView web;
+              private boolean ready;
+              private String pending;
+              private ValueCallback<Uri[]> files;
+
+              @Override protected void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  web = new WebView(this);
+                  web.getSettings().setJavaScriptEnabled(true);
+                  web.getSettings().setDomStorageEnabled(true);
+                  web.addJavascriptInterface(new Bridge(), "AndroidFocus");
+                  web.setWebViewClient(new WebViewClient() {
+                      @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                          try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); } catch (Exception e) {}
+                          return true;
+                      }
+                      @Override public void onPageFinished(WebView v, String url) {
+                          ready = true;
+                          runPending();
+                      }
+                  });
+                  web.setWebChromeClient(new WebChromeClient() {
+                      @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                          files = cb;
+                          try { startActivityForResult(p.createIntent(), 1); } catch (Exception e) { files = null; return false; }
+                          return true;
+                      }
+                  });
+                  setContentView(web);
+                  pending = getIntent().getStringExtra("act");
+                  web.loadUrl("file:///android_asset/index.html");
+                  if (Build.VERSION.SDK_INT >= 33)
+                      requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 2);
+              }
+
+              @Override protected void onNewIntent(Intent i) {
+                  super.onNewIntent(i);
+                  pending = i.getStringExtra("act");
+                  if (ready) runPending();
+              }
+
+              private void runPending() {
+                  if ("stop".equals(pending)) web.evaluateJavascript("if(FX.get().run)FX.off()", null);
+                  if ("pause".equals(pending)) web.evaluateJavascript(
+                      "if(FX.get().run){const b=document.createElement('button');b.dataset.a='f_tg';document.body.appendChild(b);b.click();b.remove()}", null);
+                  pending = null;
+              }
+
+              @Override protected void onActivityResult(int req, int res, Intent data) {
+                  if (req == 1 && files != null) {
+                      files.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
+                      files = null;
+                  }
+              }
+
+              class Bridge {
+                  @JavascriptInterface public void show() {
+                      runOnUiThread(() -> {
+                          try { startForegroundService(new Intent(MainActivity.this, FocusService.class)); } catch (Exception e) {}
+                      });
+                  }
+                  @JavascriptInterface public void hide() {
+                      runOnUiThread(() -> stopService(new Intent(MainActivity.this, FocusService.class)));
+                  }
+              }
+          }
+          EOF
+
+          cat > $J/FocusService.java <<'EOF'
+          package com.omkar.studytracker;
+
+          import android.app.*;
+          import android.content.Intent;
+          import android.os.IBinder;
+          import android.os.SystemClock;
+
+          public class FocusService extends Service {
+              private long start;
+
+              static PendingIntent open(Service s, String act, int code) {
+                  Intent i = new Intent(s, MainActivity.class).putExtra("act", act);
+                  return PendingIntent.getActivity(s, code, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+              }
+
+              @Override public int onStartCommand(Intent i, int flags, int id) {
+                  NotificationManager nm = getSystemService(NotificationManager.class);
+                  nm.createNotificationChannel(new NotificationChannel("on", "Focus running", NotificationManager.IMPORTANCE_LOW));
+                  if (start == 0) {
+                      start = System.currentTimeMillis();
+                      AlertReceiver.schedule(this);
+                  }
+                  PendingIntent again = PendingIntent.getForegroundService(this, 9,
+                      new Intent(this, FocusService.class), PendingIntent.FLAG_IMMUTABLE);
+                  Notification n = new Notification.Builder(this, "on")
+                      .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                      .setContentTitle("Focus is ON")
+                      .setContentText("Your study timer is running")
+                      .setWhen(start).setUsesChronometer(true)
+                      .setOngoing(true)
+                      .setDeleteIntent(again)
+                      .setContentIntent(open(this, null, 0))
+                      .addAction(new Notification.Action.Builder(null, "Pause", open(this, "pause", 1)).build())
+                      .addAction(new Notification.Action.Builder(null, "Stop & save", open(this, "stop", 2)).build())
+                      .build();
+                  startForeground(1, n);
+                  return START_STICKY;
+              }
+
+              @Override public void onDestroy() {
+                  AlertReceiver.cancel(this);
+                  getSystemService(NotificationManager.class).cancel(2);
+              }
+
+              @Override public IBinder onBind(Intent i) { return null; }
+          }
+          EOF
+
+          cat > $J/AlertReceiver.java <<'EOF'
+          package com.omkar.studytracker;
+
+          import android.app.*;
+          import android.content.*;
+          import android.os.SystemClock;
+
+          public class AlertReceiver extends BroadcastReceiver {
+              static PendingIntent pi(Context c) {
+                  return PendingIntent.getBroadcast(c, 5, new Intent(c, AlertReceiver.class), PendingIntent.FLAG_IMMUTABLE);
+              }
+              static void schedule(Context c) {
+                  c.getSystemService(AlarmManager.class).setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                      SystemClock.elapsedRealtime() + 30 * 60 * 1000, pi(c));
+              }
+              static void cancel(Context c) {
+                  c.getSystemService(AlarmManager.class).cancel(pi(c));
+              }
+              @Override public void onReceive(Context c, Intent i) {
+                  NotificationManager nm = c.getSystemService(NotificationManager.class);
+                  NotificationChannel ch = new NotificationChannel("alert", "Focus reminders", NotificationManager.IMPORTANCE_HIGH);
+                  ch.enableVibration(true);
+                  nm.createNotificationChannel(ch);
+                  PendingIntent open = PendingIntent.getActivity(c, 6, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+                  nm.cancel(2);
+                  nm.notify(2, new Notification.Builder(c, "alert")
+                      .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                      .setContentTitle("Focus is still ON")
+                      .setContentText("Tap to check your timer")
+                      .setContentIntent(open).setAutoCancel(true).build());
+                  schedule(c);
+              }
+          }
+          EOF
+
+      - name: Build
+        run: cd p && gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StudyTracker-APK
+          path: p/app/build/outputs/apk/debug/app-debug.apk
