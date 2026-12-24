@@ -1,0 +1,700 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Tracker</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#0B0B0C;--fg:#FFFFFF;--card:rgba(255,255,255,.06);--bd:rgba(255,255,255,.13);--mut:rgba(255,255,255,.62);--ac:#C6F432;--warn:#f5b73b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+:root[data-t=light]{--bg:#FFFFFF;--fg:#0B0B0C;--card:rgba(11,11,12,.045);--bd:rgba(11,11,12,.14);--mut:rgba(11,11,12,.62);color-scheme:light}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--fg);font:15px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:640px;margin:0 auto;padding:12px 14px 110px}
+#hd{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:5;border-bottom:1px solid var(--bd)}
+.r{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.lg{font-size:18px;letter-spacing:.3px}.lg:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ac);margin-right:8px}
+.ac{color:var(--ac);font-weight:700}:root[data-t=light] .ac{color:#0B0B0C;background:var(--ac);padding:0 8px;border-radius:8px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin:10px 0;backdrop-filter:blur(12px)}
+h2{font-size:15px;margin:0 0 8px}small,.m{color:var(--mut);font-size:13px}
+.bar{height:8px;background:var(--bd);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--ac);transition:width .5s}
+.big{font-size:34px;font-weight:800}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g2 .c{margin:0}
+button,input,select,textarea{font:inherit;color:var(--fg)}
+.b,.g{min-height:42px;padding:0 14px;border-radius:12px;cursor:pointer;border:1px solid var(--bd);background:var(--card)}.b{background:var(--ac);color:#0B0B0C;border:0;font-weight:700}
+input,select,textarea{width:100%;min-height:42px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px;margin:4px 0}input[type=checkbox]{width:20px;min-height:20px}
+label{display:block;font-size:13px;color:var(--mut);margin-top:6px}select option{color:#000}
+.ch{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.ch .g{white-space:nowrap}.on{background:var(--ac)!important;color:#0B0B0C!important;font-weight:700}
+.pill{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--bd)}.s2{background:var(--ac);color:#0B0B0C;border:0}.s1{border-color:var(--warn);color:var(--warn)}
+#nv{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(96%,540px);display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:6px;border-radius:22px;background:var(--card);border:1px solid var(--bd);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:6}
+#nv button{min-height:44px;border:0;background:none;border-radius:16px;cursor:pointer;font-size:11px}#nv .on{background:var(--ac)!important}
+#m{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:9}#m[hidden]{display:none}.md{background:var(--bg);border:1px solid var(--bd);border-radius:20px 20px 0 0;padding:16px;width:min(100%,640px);max-height:88vh;overflow:auto}
+#ts{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:var(--ac);color:#0B0B0C;padding:8px 14px;border-radius:12px;z-index:10;font-weight:600}#ts:empty{display:none}
+.bars{display:flex;gap:6px;align-items:flex-end;height:90px}.bars div{flex:1;text-align:center;font-size:11px}.bars i{display:block;background:var(--ac);border-radius:6px 6px 0 0;min-height:2px}
+.hg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.hm{aspect-ratio:1;display:grid;place-items:center;font-size:11px;border-radius:6px;font-style:normal}
+.t{border-left:2px solid var(--ac);padding-left:10px;margin:8px 0}.bn{border-color:var(--ac)}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}#v.in .c{animation:up .3s ease both}.b,.g,#nv button{transition:transform .12s,background .2s}.b:active,.g:active,#nv button:active{transform:scale(.96)}
+button.hm{border:0;color:var(--fg);cursor:pointer;padding:0;font-family:inherit}#nv button{line-height:1.15;padding:4px 0}#nv span{font-size:16px}input[type=number]{-moz-appearance:textfield}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.by{font-size:12px;font-weight:600;margin-left:18px;opacity:.8}
+</style></head><body><div id="app"><div id="hd"></div><div id="v"></div></div><nav id="nv" hidden>
+<button data-a="tab" data-v="d"><span>🏠</span><br>Home</button><button data-a="tab" data-v="s"><span>📚</span><br>Syllabus</button><button data-a="tab" data-v="p"><span>🗓</span><br>Plan</button><button data-a="tab" data-v="f"><span>⏱</span><br>Focus</button><button data-a="tab" data-v="r"><span>📊</span><br>Reports</button><button data-a="tab" data-v="t"><span>⚙️</span><br>Settings</button></nav><div id="m" hidden></div><div id="ts"></div>
+<script>
+const $=s=>document.querySelector(s),E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K='habit-tracker-v1',pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),td=()=>ymd(new Date()),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const dd=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5),fd=s=>new Date(s+'T00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+const fm=m=>m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+'m',ok=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(new Date(s+'T00:00'));
+const P=['Rotational Dynamics','Mechanical Properties of Fluids','Kinetic Theory of Gases and Radiation','Thermodynamics','Oscillations','Superposition of Waves','Wave Optics','Electrostatics','Current Electricity','Magnetic Fields due to Electric Current','Magnetic Materials','Electromagnetic Induction','AC Circuits','Dual Nature of Radiation and Matter','Structure of Atoms and Nuclei','Semiconductor Devices'];
+const C=['Solid State','Solutions','Ionic Equilibria','Chemical Thermodynamics','Electrochemistry','Chemical Kinetics','Elements of Groups 16, 17 and 18','Transition and Inner Transition Elements','Coordination Compounds','Halogen Derivatives','Alcohols, Phenols and Ethers','Aldehydes, Ketones and Carboxylic Acids','Amines','Biomolecules','Introduction to Polymer Chemistry','Green Chemistry and Nanochemistry'];
+const B=['Reproduction in Lower and Higher Plants','Reproduction in Lower and Higher Animals','Inheritance and Variation','Molecular Basis of Inheritance','Origin and Evolution of Life','Plant Water Relation','Plant Growth and Mineral Nutrition','Respiration and Circulation','Control and Co-ordination','Human Health and Diseases','Enhancement of Food Production','Biotechnology','Organisms and Populations','Ecosystems and Energy Flow','Biodiversity, Conservation and Environmental Issues'];
+const mk=(id,n,a)=>({id,name:n,ch:a.map((t,i)=>({id:id+i,t,s:0,p:0,pp:0,n:'',r:0,ls:null,dn:[],ar:0}))});
+const def=()=>({v:1,setup:0,exam:'2027-02-08',target:'2027-02-07',subs:[mk('physics','Physics',P),mk('chemistry','Chemistry',C),mk('biology','Biology',B),mk('it','Information Technology',[]),mk('english','English',[]),mk('hindi','Hindi',[])],ses:[],set:{theme:'dark',rem:0,time:'20:30',ev:0,evt:'21:30',wk:1},lr:{},ck:''});
+let SQ='',SE=0,D=(()=>{for(const k of [K,K+'-bak'])try{const d=JSON.parse(localStorage.getItem(k));if(d&&d.v==1&&Array.isArray(d.subs))return d}catch(e){}return def()})(),T='d',SB='physics',FL='all',SO='o',RD=td(),OK=null;
+const sv=()=>{mig();try{const o=localStorage.getItem(K);if(o&&D.bk!=td()){localStorage.setItem(K+'-bak',o);D.bk=td()}localStorage.setItem(K,JSON.stringify(D))}catch(e){SE=1}};
+const act=s=>s.ch.filter(c=>!c.ar),pr=c=>c.s==2?100:c.s==1?c.p:0;
+const F=id=>{for(const s of D.subs)for(const c of s.ch)if(c.id==id)return[s,c]};
+const st=()=>{const a=D.subs.flatMap(act),n=a.length;return{n,d:a.filter(c=>c.s==2).length,ip:a.filter(c=>c.s==1).length,pc:n?Math.round(a.reduce((x,c)=>x+pr(c),0)/n):0}};
+const toast=m=>{const t=$('#ts');t.textContent=m;setTimeout(()=>t.textContent='',2500)};
+const M=h=>{$('#m').innerHTML='<div class="md">'+h+'</div>';$('#m').hidden=false},X=()=>{$('#m').hidden=true};
+const ask=(msg,cb,v,lbl)=>{M(`<p>${E(msg)}</p>${v!==undefined?`<input id="ai" value="${E(v)}">`:''}<div class="r"><button class="g" data-a="x">Cancel</button><button class="b" data-a="ok">${lbl||'OK'}</button></div>`);OK=()=>{const r=v!==undefined?$('#ai').value.trim():1;if(v!==undefined&&!r)return;X();cb(r)}};
+function setS(c,s){const w=c.s;if(s==2&&w!=2){c.pp=c.p;c.p=100;c.ls=td();c.dn.push(new Date().toISOString());c.rs=(c.rs||[]).filter(r=>r.x);[3,7,21].forEach(n=>c.rs.push({d:addD(td(),n),x:0}))}else if(w==2)c.p=s?(c.pp||0):0;else if(s==0)c.p=0;if(s>0&&!c.sd)c.sd=td();c.s=s}
+function setP(c,p){p=Math.max(0,Math.min(100,Math.round(+p||0)));if(p>=100)return setS(c,2);if(c.s==2)setS(c,1);c.p=p;if(p>0&&c.s==0){c.s=1;if(!c.sd)c.sd=td()}}
+function tick(){$('#hd').innerHTML=hdr();const n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes());[['m',D.set.rem,D.set.time],['e',D.set.ev,D.set.evt]].forEach(([k,on,t])=>{if(on&&hm==t&&D.lr[k]!=td()){D.lr[k]=td();sv();try{if(Notification.permission=='granted')new Notification('Study Tracker',{body:fd(td())+' · What did you complete today?'})}catch(e){}if(T=='d')R()}})}
+function hdr(){const n=new Date(),ms=new Date(D.exam+'T00:00')-n;let c=ms<=0?(dd(D.exam,td())==0?'Exam date reached':'Exam date passed'):Math.floor(ms/864e5)+' days '+Math.floor(ms%864e5/36e5)+' hrs to boards';
+return`<div class="r"><div><b class="lg">Study Tracker</b><div class="by">by Omkar Bhujbal</div></div><small>${n.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})} · ${n.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</small></div><div class="r"><span class="ac">${c}</span><small>Syllabus target: ${fd(D.target)}</small></div>`}
+const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
+function welcome(){return`<div class="c"><h2 style="font-size:22px">Study Tracker</h2><p class="m">Developed by <b>Omkar Bhujbal</b></p><p>Your syllabus. Your progress. Your board goal.</p><p class="m">Six subject areas: Physics, Chemistry and Biology come preloaded; Information Technology, English and Hindi are yours to fill in. The countdown runs to the board exam on ${fd(D.exam)}.</p>
+<label>Target date to finish first-time syllabus coverage (separate from revision)</label><input type="date" id="wt" value="${D.target}">
+<label>IT chapters / units (one per line, optional)</label><textarea id="w3" rows="3"></textarea><label>English chapters / units</label><textarea id="w4" rows="3"></textarea><label>Hindi chapters / units</label><textarea id="w5" rows="3"></textarea>
+<p><button class="b" data-a="go" style="width:100%">Get Started</button></p></div>`}
+function dash(){const s=st(),t=D.ses.filter(x=>x.date==td()),m=t.reduce((a,x)=>a+x.dur,0),pg=t.reduce((a,x)=>a+x.a-x.b,0),dn=D.subs.flatMap(s=>s.ch).filter(c=>c.dn.some(i=>ymd(new Date(i))==td())).length,rem=s.n-s.d,dl=dd(td(),D.target);
+let pace=!s.n?'Add chapters to see pace':!rem?'All chapters completed':dl<0?'Target date passed':dl==0?'Due today · '+rem+' left':(rem/dl).toFixed(2)+' chapters/day · '+Math.ceil(rem/dl*7)+' per week';
+const n=new Date(),bnr=D.set.rem&&D.ck!=td()&&pad(n.getHours())+':'+pad(n.getMinutes())>=D.set.time;
+return(bnr?`<div class="c bn"><b>Daily check-in · ${fd(td())}</b><p>What did you complete today?</p><button class="b" data-a="ck">Open check-in</button></div>`:'')+(SE?'<div class="c">Storage is blocked in this browser. Export your data from Settings regularly.</div>':'')+
+`<div class="c"><h2>Overall syllabus</h2><div class="big">${s.pc}%</div>${bar(s.pc)}<small>${s.d} of ${s.n} chapters completed · ${s.ip} in progress</small></div>
+<div class="g2">${D.subs.map(u=>{const a=act(u),d=a.filter(c=>c.s==2).length,p=a.length?Math.round(a.reduce((x,c)=>x+pr(c),0)/a.length):0;return`<div class="c"><small>${E(u.name)}</small>${a.length?`<div><b>${p}%</b> <small>${d}/${a.length}</small></div>${bar(p)}`:'<p class="m">Add chapters</p>'}</div>`}).join('')}</div>
+<div class="c"><h2>Today</h2>${t.length||dn?`<p>${t.length} session${t.length==1?'':'s'} · ${fm(m)} · ${new Set(t.map(x=>x.cid)).size} chapters touched<br>Progress recorded: +${pg}% · Completed today: ${dn}</p>`:'<p class="m">No study activity logged yet</p>'}</div>
+${extra()}<div class="c"><h2>Remaining work</h2><p><b>${rem}</b> chapters left · ${dl<0?'Target date passed':dl==0?'Due today':dl+' days to target'}<br><span class="ac">${pace}</span></p>${dl<0&&rem?'<button class="g" data-a="tab" data-v="t">Set a new target date</button>':''}</div>
+<div class="g2"><button class="b" data-a="log">Log Study Session</button><button class="g" data-a="tab" data-v="s">Open Syllabus</button><button class="g" data-a="ck">Daily Check-in</button><button class="g" data-a="tab" data-v="r">View Reports</button></div>`}
+function extra(){const m=mins(td()),p=D.g.dm?Math.min(100,Math.round(m/D.g.dm*100)):0,dv=revs().filter(r=>!r.x&&r.d<=td()).length,w=wr(0),b=bdg().filter(x=>x[1]).length,k=strk()[0];
+return`<div class="c"><h2>Today’s target</h2><div class="r"><b>${fm(m)} / ${fm(D.g.dm)}</b><span class="ac">${p}%</span></div>${bar(p)}<small>Streak ${k} day${k==1?'':'s'} · ${b}/12 badges</small></div><div class="c"><h2>Pending</h2><p>${dv?dv+' revision'+(dv>1?'s':'')+' due':'No revisions due'}<br>Weekly chapters: ${cmp(w[0],w[1])}/${D.g.wc} · ${Math.max(0,D.g.dm-m)} min left today</p><button class="g" data-a="tab" data-v="p">Open planner</button></div>`}
+function syl(){const u=D.subs.find(x=>x.id==SB),cu=!['physics','chemistry','biology'].includes(u.id);let a=act(u).map((c,i)=>({c,i:i+1})).filter(({c})=>(FL=='all'||(FL=='r'?c.r:c.s==FL))&&(!SQ||c.t.toLowerCase().includes(SQ.toLowerCase())));
+if(SO=='rc')a.sort((x,y)=>(y.c.ls||'').localeCompare(x.c.ls||''));if(SO=='lp')a.sort((x,y)=>pr(x.c)-pr(y.c));if(SO=='cf')a.sort((x,y)=>y.c.s-x.c.s);
+const ch=(k,l)=>`<button class="g ${FL==k?'on':''}" data-a="flt" data-v="${k}">${l}</button>`;
+return`<div class="ch">${D.subs.map(x=>`<button class="g ${x.id==SB?'on':''}" data-a="sub" data-v="${x.id}">${E(x.name)}</button>`).join('')}</div><div class="ch">${ch('all','All')+ch(0,'Not Started')+ch(1,'In Progress')+ch(2,'Completed')+ch('r','Needs Revision')}</div>
+<input id="sq" placeholder="Search chapters" value="${E(SQ)}" aria-label="Search chapters"><select data-c="so"><option value="o"${SO=='o'?' selected':''}>Syllabus order</option><option value="rc"${SO=='rc'?' selected':''}>Recently studied</option><option value="lp"${SO=='lp'?' selected':''}>Least progress</option><option value="cf"${SO=='cf'?' selected':''}>Completed first</option></select>
+${cu?'<button class="b" data-a="add" style="margin:6px 0">+ Add chapter / unit</button>':''}${!act(u).length?`<div class="c m">${cu?'Add chapters to start tracking '+E(u.name)+'. Use the official chapter or unit titles.':'No chapters.'}</div>`:''}
+${a.map(({c,i})=>{const tm=D.ses.filter(x=>x.cid==c.id).reduce((q,x)=>q+x.dur,0);return`<div class="c"><div class="r"><b>${i}. ${E(c.t)}</b><span class="pill s${c.s}">${['Not Started','In Progress','Completed'][c.s]}</span></div>${bar(pr(c))}
+<div class="g2"><select data-c="st" data-i="${c.id}">${['Not Started','In Progress','Completed'].map((n,k)=>`<option value="${k}"${c.s==k?' selected':''}>${n}</option>`).join('')}</select><input type="number" min="0" max="100" value="${pr(c)}" data-c="pg" data-i="${c.id}" aria-label="Progress percent"></div>
+<small>Started: ${c.sd?fd(c.sd):'—'} · Completed: ${c.s==2&&c.dn.length?fd(ymd(new Date(c.dn[c.dn.length-1]))):'—'}<br>Last studied: ${c.ls?fd(c.ls):'—'} · Study time: ${fm(tm)}</small><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-c="rv" data-i="${c.id}"${c.r?' checked':''}> Needs revision</label>
+<textarea rows="2" data-c="nt" data-i="${c.id}" placeholder="Notes, important topics, pending questions">${E(c.n)}</textarea>
+<div class="r"><button class="g" data-a="logc" data-i="${c.id}">Log session</button>${cu?`<span><button class="g" data-a="mv" data-i="${c.id}" data-v="-1" aria-label="Move up">↑</button> <button class="g" data-a="mv" data-i="${c.id}" data-v="1" aria-label="Move down">↓</button> <button class="g" data-a="ed" data-i="${c.id}">Edit</button> <button class="g" data-a="ar" data-i="${c.id}">Archive</button></span>`:''}</div></div>`}).join('')}`}
+const mins=k=>D.ses.filter(x=>x.date==k).reduce((a,x)=>a+x.dur,0),cmp=(a,b)=>D.subs.flatMap(s=>s.ch).filter(c=>c.dn.some(i=>{const k=ymd(new Date(i));return k>=a&&k<=b})).length;
+function repOld(){const n=new Date(),s=st(),df=(n.getDay()-D.set.wk+7)%7,w0=new Date(n.getFullYear(),n.getMonth(),n.getDate()-df),days=[...Array(7)].map((_,i)=>{const d=new Date(w0.getFullYear(),w0.getMonth(),w0.getDate()+i);return{k:ymd(d),l:'SMTWTFS'[d.getDay()]}}),ws=D.ses.filter(x=>x.date>=days[0].k&&x.date<=days[6].k),mx=Math.max(1,...days.map(d=>mins(d.k)));
+const ds=D.ses.filter(x=>x.date==RD).sort((a,b)=>a.at.localeCompare(b.at)),y=n.getFullYear(),mo=n.getMonth(),dm=new Date(y,mo+1,0).getDate(),off=(new Date(y,mo,1).getDay()-D.set.wk+7)%7;
+let cells='<i></i>'.repeat(off);for(let d=1;d<=dm;d++){const k=y+'-'+pad(mo+1)+'-'+pad(d),m=mins(k);cells+=`<i class="hm" title="${k}: ${m} min" style="background:${m?`rgba(198,244,50,${Math.min(1,.3+m/180)})`:'var(--card)'};${m?'color:#0B0B0C':''}">${d}</i>`}
+return`<div class="c"><h2>Daily</h2><input type="date" value="${RD}" data-c="rd" max="${td()}">${ds.length?`<p class="m">${ds.length} sessions · ${fm(ds.reduce((a,x)=>a+x.dur,0))} · ${new Set(ds.map(x=>x.cid)).size} chapters</p>`+ds.map(x=>{const f=F(x.cid),c=f?f[1].t:'Removed chapter';return`<div class="t"><b>${new Date(x.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} · ${E(f?f[0].name:'')}</b><br>${E(c)}${x.por?' — '+E(x.por):''}<br><small>${fm(x.dur)} · ${x.b}% → ${x.a}%${x.cf?' · confidence '+x.cf+'/5':''}${x.n?' · '+E(x.n):''}</small></div>`}).join(''):'<p class="m">No study activity logged for this day</p>'}</div>
+<div class="c"><h2>This week (recorded)</h2><div class="bars">${days.map(d=>`<div><i style="height:${mins(d.k)/mx*70}px"></i>${d.l}</div>`).join('')}</div><p>${fm(ws.reduce((a,x)=>a+x.dur,0))} · ${ws.length} sessions · ${cmp(days[0].k,days[6].k)} chapters completed</p><small>${D.subs.map(u=>u.name.split(' ')[0]+' '+fm(ws.filter(x=>x.sid==u.id).reduce((a,x)=>a+x.dur,0))).join(' · ')}</small></div>
+<div class="c"><h2>${n.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</h2><div class="hg">${cells}</div><p>Study days: ${new Set(D.ses.filter(x=>x.date.startsWith(y+'-'+pad(mo+1))&&x.dur>0).map(x=>x.date)).size} · Chapters completed: ${cmp(y+'-'+pad(mo+1)+'-01',y+'-'+pad(mo+1)+'-31')}</p></div>
+<div class="c"><h2>Subjects</h2>${D.subs.map(u=>{const a=act(u),d=a.filter(c=>c.s==2).length,p=a.length?Math.round(a.reduce((x,c)=>x+pr(c),0)/a.length):0;return`<div><div class="r"><span>${E(u.name)}</span><small>${a.length?d+'/'+a.length+' · '+p+'% · '+(a.length-d)+' left':'Add chapters'}</small></div>${bar(p)}</div>`}).join('')}</div>
+<div class="c"><h2>Overall</h2><p>${s.pc}% · Completed ${s.d} · In progress ${s.ip} · Not started ${s.n-s.d-s.ip} · Remaining ${s.n-s.d}</p><small>Pace figures on the dashboard are planned targets, not completed work.</small></div>`}
+function sett(){const e=D.set,sl=(k,o,v)=>`<select data-c="${k}">${o.map(([a,b])=>`<option value="${a}"${a==v?' selected':''}>${b}</option>`).join('')}</select>`;
+return`<div class="c"><label>Board exam date</label><input type="date" value="${D.exam}" data-c="ex"><label>Target syllabus finish date</label><input type="date" value="${D.target}" data-c="tg"></div>
+<div class="c"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-c="rm"${e.rem?' checked':''}> Daily reminder</label><input type="time" value="${e.time}" data-c="rt"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-c="ev"${e.ev?' checked':''}> Evening check-in reminder</label><input type="time" value="${e.evt}" data-c="evt">
+<small>Notifications need browser permission and may not fire if the browser or phone suspends the app. If unavailable, an in-app banner appears when you open the app after reminder time.</small></div>
+<div class="c"><label>Appearance</label>${sl('th',[['dark','Dark'],['light','Light'],['system','System']],e.theme)}<label>Accent colour</label>${sl('ac',[['#C6F432','Lime'],['#22D3EE','Cyan'],['#A78BFA','Violet'],['#FB923C','Orange'],['#FB7185','Rose']],e.ac)}<label>Week starts on</label>${sl('wk',[[0,'Sunday'],[1,'Monday']],e.wk)}</div>
+<div class="c"><h2>Data</h2><div class="g2"><button class="g" data-a="bk">Export / Import JSON</button><button class="g" data-a="csc">CSV: chapters</button><button class="g" data-a="css">CSV: sessions</button><button class="g" data-a="snap">Restore daily snapshot</button><button class="g" data-a="rst">Reset all data</button></div></div><div class="c"><h2>About</h2><p><b>Study Tracker</b> · Version 1</p><p>Developer: <b>Omkar Bhujbal</b></p><small>Your data is stored only on this device.</small></div>`}
+function R(){const l=D.set.theme=='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):D.set.theme;document.documentElement.dataset.t=l;document.documentElement.style.setProperty('--ac',D.set.ac||'#C6F432');$('#hd').innerHTML=hdr();$('#nv').hidden=!D.setup;$('#v').innerHTML=!D.setup?welcome():{d:dash,s:syl,r:rep,t:sett,p:plan,f:foc}[T]();document.querySelectorAll('#nv button').forEach(b=>b.classList.toggle('on',b.dataset.v==T))}
+function copts(sid,sel){const u=D.subs.find(x=>x.id==sid);const a=act(u);return a.length?a.map(c=>`<option value="${c.id}"${c.id==sel?' selected':''}>${E(c.t)}</option>`).join(''):'<option value="">No chapters yet</option>'}
+function logF(sid,cid){sid=sid||SB;const u=D.subs.find(x=>x.id==sid),c=cid&&F(cid)?F(cid)[1]:act(u)[0];M(`<h2>Log study session</h2><label>Date</label><input type="date" id="ld" value="${td()}" max="${td()}"><label>Subject</label><select id="ls" data-c="ls">${D.subs.map(x=>`<option value="${x.id}"${x.id==sid?' selected':''}>${E(x.name)}</option>`).join('')}</select><label>Chapter</label><select id="lc" data-c="lc">${copts(sid,c&&c.id)}</select>
+<label>Topic / portion covered</label><input id="lp"><div class="g2"><div><label>Duration (min)</label><input type="number" id="lt" min="0" max="1440" value="30"></div><div><label>Confidence (1-5)</label><input type="number" id="lf" min="1" max="5"></div><div><label>Progress before %</label><input type="number" id="lb" min="0" max="100" value="${c?pr(c):0}"></div><div><label>Progress after %</label><input type="number" id="la" min="0" max="100" value="${c?pr(c):0}"></div></div><label>Notes</label><textarea id="ln" rows="2"></textarea><p id="le" class="m"></p><div class="r"><button class="g" data-a="x">Cancel</button><button class="b" data-a="sv">Save session</button></div>`)}
+function ckF(){D.ck=td();sv();const t=D.ses.filter(x=>x.date==td()),n=new Set(t.map(x=>x.cid)).size;M(`<h2>What did you complete today?</h2><p class="m">${fd(td())}</p>${t.length?`<p>${t.length} sessions · ${fm(t.reduce((a,x)=>a+x.dur,0))} · ${n} chapters · progress +${t.reduce((a,x)=>a+x.a-x.b,0)}%</p>`+t.map(x=>{const f=F(x.cid);return`<div class="t">${E(f?f[1].t:'')}${x.por?' — '+E(x.por):''}<br><small>${fm(x.dur)} · ${x.b}% → ${x.a}%</small></div>`}).join(''):'<p class="m">No study activity logged yet</p>'}<div class="r"><button class="g" data-a="x">Close</button><button class="b" data-a="log">Add missing work</button></div>`)}
+function saveS(){const g=i=>$('#'+i).value,sid=g('ls'),cid=g('lc'),f=cid&&F(cid),dt=g('ld'),er=m=>$('#le').textContent=m;if(!ok(dt)||dt>td())return er('Choose a valid date (not in the future).');if(!f||f[0].id!=sid)return er('Pick a subject and an existing chapter.');
+const dur=Math.round(+g('lt')||0),b=Math.round(+g('lb')||0),a=Math.round(+g('la')||0);if(dur<0||dur>1440)return er('Duration must be between 0 and 1440 minutes.');if(b<0||b>100||a<0||a>100)return er('Progress must be 0-100.');if(a<b)return er('Progress after cannot be lower than before. Edit chapter progress separately.');
+const c=f[1];D.ses.push({id:uid(),date:dt,sid,cid,por:g('lp').trim(),dur,b,a,cf:Math.min(5,Math.max(0,+g('lf')||0)),n:g('ln').trim(),at:new Date().toISOString()});if(a>pr(c))setP(c,a);if(!c.ls||dt>c.ls)c.ls=dt;if(c.s==0)setS(c,1);if(!c.sd||dt<c.sd)c.sd=dt;sv();X();R();toast('Session saved')}
+function addC(sid,titles){const u=D.subs.find(x=>x.id==sid);titles.forEach(t=>u.ch.push({id:uid(),t,s:0,p:0,pp:0,n:'',r:0,ls:null,dn:[],ar:0}))}
+function addAsk(){const u=D.subs.find(x=>x.id==SB);ask('Chapter / unit title',t=>{const dup=act(u).some(c=>c.t.toLowerCase()==t.toLowerCase());const go=()=>{addC(SB,[t]);sv();R()};dup?ask('A chapter with this title already exists. Add anyway?',go):go()},'','Add')}
+function valid(d){return d&&typeof d=='object'&&d.v==1&&Array.isArray(d.subs)&&d.subs.every(s=>s&&typeof s.id=='string'&&Array.isArray(s.ch)&&s.ch.every(c=>c&&typeof c.t=='string'&&c.t&&[0,1,2].includes(c.s)&&Array.isArray(c.dn)))&&Array.isArray(d.ses)&&ok(d.exam)&&ok(d.target)&&d.set&&typeof d.set=='object'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,i=b.dataset.i;
+if(a=='tab'){T=v;X();R();scrollTo(0,0)}else if(a=='sub'){SB=v;R()}else if(a=='flt'){FL=v;R()}else if(a=='x')X();else if(a=='ok'&&OK)OK();
+else if(a=='log')logF();else if(a=='logc'){const f=F(i);logF(f[0].id,i)}else if(a=='ck')ckF();else if(a=='sv')saveS();else if(a=='add')addAsk();
+else if(a=='go'){const t=$('#wt').value;if(!ok(t)||t>D.exam&&!0)return toast('Set a valid target date on or before the exam');D.target=t;[['it','w3'],['english','w4'],['hindi','w5']].forEach(([s,id])=>addC(s,$('#'+id).value.split('\n').map(x=>x.trim()).filter(Boolean)));D.setup=1;sv();R()}
+else if(a=='mv'){const u=D.subs.find(x=>x.id==SB),k=u.ch.findIndex(c=>c.id==i),j=k+ +v;if(j>=0&&j<u.ch.length){[u.ch[k],u.ch[j]]=[u.ch[j],u.ch[k]];sv();R()}}
+else if(a=='ed'){const c=F(i)[1];ask('Edit title',t=>{c.t=t;sv();R()},c.t,'Save')}
+else if(a=='ar'){const c=F(i)[1];ask('Archive this item? It leaves your checklist, but its study history is kept in reports.',()=>{c.ar=1;sv();R()},undefined,'Archive')}
+else if(a=='bk'){M(`<h2>Backup</h2><small>Copy this JSON to back up. To restore, paste JSON (or choose a file) and tap Import.</small><textarea id="bj" rows="8">${E(JSON.stringify(D))}</textarea><input type="file" id="bf" accept=".json,application/json"><div class="r"><button class="g" data-a="x">Close</button><button class="b" data-a="cp">Select all</button><button class="g" data-a="im">Import</button></div>`)}
+else if(a=='cp'){$('#bj').select();try{document.execCommand('copy');toast('Copied')}catch(x){}}
+else if(a=='im'){let d;try{d=JSON.parse($('#bj').value)}catch(x){}if(!valid(d))return toast('Invalid backup file');ask('Replace all current data with this backup?',()=>{D=Object.assign(def(),d);D.set=Object.assign(def().set,d.set);D.lr=D.lr||{};sv();R()},undefined,'Replace')}
+else if(a=='rst')ask('This erases all data on this device. Type RESET to confirm.',v=>{if(v=='RESET'){D=def();T='d';sv();R()}else toast('Reset cancelled')},'','Reset')});
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset.c;if(!k)return;const v=t.type=='checkbox'?t.checked:t.value,f=t.dataset.i?F(t.dataset.i):0,c=f&&f[1];
+if(k=='st')setS(c,+v);else if(k=='pg')setP(c,v);else if(k=='rv')c.r=v?1:0;else if(k=='nt')c.n=v.slice(0,2000);else if(k=='so'){SO=v}else if(k=='rd'){if(ok(v))RD=v}
+else if(k=='ls'){$('#lc').innerHTML=copts(v);const f2=act(D.subs.find(x=>x.id==v))[0];$('#lb').value=$('#la').value=f2?pr(f2):0;return}else if(k=='lc'){const x=F(v)[1];$('#lb').value=$('#la').value=pr(x);return}
+else if(k=='ex'){if(ok(v)){D.exam=v;if(D.target>v)toast('Target date is after the exam date')}}
+else if(k=='tg'){if(!ok(v))return;if(v>D.exam)return ask('Target is later than the exam date. Keep it anyway?',()=>{D.target=v;sv();R()},undefined,'Keep');D.target=v}
+else if(k=='rm'||k=='ev'){D.set[k=='rm'?'rem':'ev']=v?1:0;if(v)try{if(Notification.permission=='default')Notification.requestPermission()}catch(x){}}
+else if(k=='rt')D.set.time=v||D.set.time;else if(k=='evt')D.set.evt=v||D.set.evt;else if(k=='th')D.set.theme=v;else if(k=='wk')D.set.wk=+v;
+sv();R()});
+mig();
+const addD=(k,n)=>{const d=new Date(k+'T00:00');d.setDate(d.getDate()+n);return ymd(d)},wr=o=>{const n=new Date(),df=(n.getDay()-D.set.wk+7)%7,a=new Date(n.getFullYear(),n.getMonth(),n.getDate()-df+7*o);return[ymd(a),addD(ymd(a),6)]};
+function mig(){D.g=Object.assign({dm:180,wc:3,sub:{physics:1,chemistry:1,biology:1}},D.g);D.set.ac=D.set.ac||'#C6F432';D.subs.forEach(s=>s.ch.forEach(c=>{c.rs=c.rs||[];c.dn=c.dn||[];if(c.sd===undefined)c.sd=c.s&&c.ls?c.ls:null}))}
+const revs=()=>D.subs.flatMap(s=>act(s).flatMap(c=>(c.rs||[]).map((r,j)=>({d:r.d,x:r.x,j,c,s})))),cmpS=(id,a,b)=>D.subs.find(x=>x.id==id).ch.filter(c=>c.dn.some(i=>{const k=ymd(new Date(i));return k>=a&&k<=b})).length,tm=a=>a.reduce((q,x)=>q+x.dur,0);
+function strk(){const s=new Set(D.ses.map(x=>x.date));let c=0,d=new Date();if(!s.has(ymd(d)))d.setDate(d.getDate()-1);while(s.has(ymd(d))){c++;d.setDate(d.getDate()-1)}let b=0,u=0;[...s].sort().forEach((k,i,a)=>{u=i&&dd(a[i-1],k)==1?u+1:1;b=Math.max(b,u)});return[c,b]}
+function bdg(){const s=st(),h=tm(D.ses)/60,b=strk()[1];return[['First session',D.ses.length>0],['3-day streak',b>=3],['7-day streak',b>=7],['30-day streak',b>=30],['10 study hours',h>=10],['50 study hours',h>=50],['100 study hours',h>=100],['First chapter done',s.d>=1],['10 chapters done',s.d>=10],['25% syllabus',s.pc>=25],['50% syllabus',s.pc>=50],['100% syllabus',s.n>0&&s.pc>=100]]}
+let CM=0,CD=td(),TM={sid:'physics',cid:''};
+function cal(){const n=new Date(),b=new Date(n.getFullYear(),n.getMonth()+CM,1),y=b.getFullYear(),mo=b.getMonth(),dm=new Date(y,mo+1,0).getDate(),off=(b.getDay()-D.set.wk+7)%7,rv=revs().filter(r=>!r.x);let c='<i></i>'.repeat(off);
+for(let d=1;d<=dm;d++){const k=y+'-'+pad(mo+1)+'-'+pad(d),m=mins(k),dn=cmp(k,k),rd=rv.filter(r=>r.d==k).length;c+=`<button class="hm" data-a="cd" data-v="${k}" aria-label="${k}" style="border:${k==CD?'2px solid var(--fg)':k==td()?'1px solid var(--ac)':'0'};background:${m?`color-mix(in srgb,var(--ac) ${Math.min(100,40+Math.round(m/3))}%,transparent)`:'var(--card)'}"><span>${d}<small style="display:block;line-height:1">${dn?'✓':''}${rd?'↻':''}</small></span></button>`}
+const ds=D.ses.filter(x=>x.date==CD),dc=D.subs.flatMap(s=>s.ch.filter(x=>x.dn.some(i=>ymd(new Date(i))==CD))),rr=revs().filter(r=>r.d==CD&&!r.x);
+return`<div class="c"><div class="r"><button class="g" data-a="cm" data-v="-1" aria-label="Previous month">‹</button><b>${b.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</b><button class="g" data-a="cm" data-v="1" aria-label="Next month">›</button></div><div class="hg">${[...Array(7)].map((_,i)=>`<small style="text-align:center">${'SMTWTFS'[(D.set.wk+i)%7]}</small>`).join('')}${c}</div><small>Shade = study time · ✓ chapter completed · ↻ revision due</small></div>
+<div class="c"><h2>${fd(CD)}</h2><p>Study ${fm(mins(CD))} of ${fm(D.g.dm)} daily target${CD>td()?' (upcoming)':''}</p>${ds.map(x=>{const f=F(x.cid);return`<div class="t">${E(f?f[1].t:'')}${x.por?' — '+E(x.por):''}<br><small>${fm(x.dur)}${x.f?' · focus timer':''}</small></div>`}).join('')}${dc.length?'<p>Completed: '+dc.map(x=>E(x.t)).join(', ')+'</p>':''}${rr.map(r=>`<div class="r"><span>↻ Revise ${E(r.c.t)}</span><button class="g" data-a="rvd" data-i="${r.c.id}" data-j="${r.j}">Done</button></div>`).join('')}${!ds.length&&!dc.length&&!rr.length?'<p class="m">Nothing recorded for this day</p>':''}</div>`}
+function plan(){const s=st(),rem=s.n-s.d,dl=dd(td(),D.target),pc=cmp(addD(td(),-13),td())/14,est=!rem?td():pc>0?addD(td(),Math.ceil(rem/pc)):null,rq=rem&&dl>0?rem/dl:0,w=wr(0),rv=revs().filter(r=>!r.x).sort((a,b)=>a.d.localeCompare(b.d)).filter(r=>r.d<=addD(td(),14)).slice(0,12);
+return`<div class="c"><h2>Study planner</h2><p><b>${rem}</b> chapters left · ${dl<0?'Target date passed':dl==0?'Due today':dl+' days to target'}</p><p>Required pace: <span class="ac">${rq?rq.toFixed(2)+'/day · '+Math.ceil(rq*7)+'/week':rem&&dl==0?'Due today':'—'}</span></p><p>Recent pace (14 days): ${pc.toFixed(2)} chapters/day<br>Estimated finish: <b>${est?fd(est):'Complete a chapter to estimate'}</b>${est&&rem?(est<=D.target?' · on track':' · behind target'):''}</p><small>Estimate = chapters left ÷ your actual completions over the last 14 days.</small></div>
+<div class="c"><h2>Targets</h2><label>Daily study target (minutes)</label><input type="number" min="0" max="1440" value="${D.g.dm}" data-c="gdm"><label>Weekly chapters target (${cmp(w[0],w[1])} done this week)</label><input type="number" min="0" max="50" value="${D.g.wc}" data-c="gwc"><label>Weekly chapters per subject</label>${['physics','chemistry','biology'].map(id=>`<div class="r"><span>${E(D.subs.find(x=>x.id==id).name)}</span><small>${cmpS(id,w[0],w[1])} done</small><input style="width:80px" type="number" min="0" max="20" value="${D.g.sub[id]??1}" data-c="gs" data-s="${id}" aria-label="Target"></div>`).join('')}</div>
+<div class="c"><h2>Revision schedule</h2><small>Completing a chapter schedules revisions after 3, 7 and 21 days.</small>${rv.length?rv.map(r=>`<div class="r" style="margin-top:6px"><span>${E(r.c.t)}<br><small>${E(r.s.name)} · ${fd(r.d)}${r.d<td()?' · overdue':r.d==td()?' · today':''}</small></span><button class="g" data-a="rvd" data-i="${r.c.id}" data-j="${r.j}">Done</button></div>`).join(''):'<p class="m">No revisions scheduled in the next 14 days</p>'}</div>`+cal()}
+function foc(){return''}
+function addS(cid,dur,por,f){const [u,c]=F(cid),p=pr(c);D.ses.push({id:uid(),date:td(),sid:u.id,cid,por,dur,b:p,a:p,cf:0,n:'',f:f?1:0,at:new Date().toISOString()});c.ls=td();if(c.s==0)setS(c,1);sv()}
+function rep(){const w=wr(0),pw=wr(-1),S=(a,b)=>D.ses.filter(x=>x.date>=a&&x.date<=b),cw=S(w[0],w[1]),pv=S(pw[0],pw[1]),a30=S(addD(td(),-29),td()),ad=new Set(a30.map(x=>x.date)).size,[sk,bs]=strk(),mo=td().slice(0,7),
+days=[...Array(7)].map((_,i)=>[mins(addD(w[0],i)),mins(addD(pw[0],i)),addD(w[0],i)]),mx=Math.max(1,...days.flatMap(d=>[d[0],d[1]])),df=(c,p)=>p?(c>=p?'+':'')+Math.round((c-p)/p*100)+'%':'—',
+hist=D.subs.flatMap(s=>s.ch.flatMap(c=>c.dn.map(i=>({k:ymd(new Date(i)),c,s})))).sort((x,y)=>y.k.localeCompare(x.k)).slice(0,12),sm=Math.max(1,...D.subs.map(s=>tm(D.ses.filter(x=>x.sid==s.id))));
+return`<div class="c"><h2>Study hours</h2><div class="g2">${[['Today',tm(S(td(),td()))],['This week',tm(cw)],['This month',tm(D.ses.filter(x=>x.date.startsWith(mo)))],['All time',tm(D.ses)]].map(([l,m])=>`<div><small>${l}</small><div><b style="font-size:20px">${fm(m)}</b></div></div>`).join('')}</div><small>Focus timer total: ${fm(tm(D.ses.filter(x=>x.f)))}</small></div>
+<div class="c"><h2>This week vs last week</h2><div class="bars">${days.map(([c,p,k])=>`<div data-a="bt" data-v="${k}: ${fm(c)} (last week ${fm(p)})"><span style="display:flex;gap:2px;align-items:flex-end;height:70px;justify-content:center"><i style="width:38%;height:${p/mx*70}px;opacity:.35"></i><i style="width:38%;height:${c/mx*70}px"></i></span>${'SMTWTFS'[new Date(k+'T00:00').getDay()]}</div>`).join('')}</div><small>Faded = last week · tap a bar for details</small><p>Study time ${fm(tm(cw))} vs ${fm(tm(pv))} (${df(tm(cw),tm(pv))})<br>Sessions ${cw.length} vs ${pv.length} · Chapters completed ${cmp(w[0],w[1])} vs ${cmp(pw[0],pw[1])}</p></div>
+<div class="c"><h2>Consistency</h2><p>Streak <b>${sk}</b> day${sk==1?'':'s'} · Longest ${bs}<br>Active days (last 30): ${ad}/30 · Avg per active day ${ad?fm(Math.round(tm(a30)/ad)):'—'}</p>${bar(Math.round(ad/30*100))}</div>
+<div class="c"><h2>Hours by subject</h2>${D.subs.map(s=>{const m=tm(D.ses.filter(x=>x.sid==s.id));return`<div class="r"><small>${E(s.name)}</small><small>${fm(m)}</small></div>${bar(Math.round(m/sm*100))}`}).join('')}</div>`+repOld()+
+`<div class="c"><h2>Completion history</h2>${hist.length?hist.map(h=>`<div class="t">${fd(h.k)} · ${E(h.s.name)}<br>${E(h.c.t)}</div>`).join(''):'<p class="m">No chapters completed yet</p>'}</div>
+<div class="c"><h2>Achievements</h2><div class="ch" style="flex-wrap:wrap">${bdg().map(([n,o])=>`<span class="pill ${o?'s2':''}" style="opacity:${o?1:.5}">${n}</span>`).join('')}</div></div>
+<div class="c"><div class="r"><h2>Study journal</h2><button class="b" data-a="log">+ Add</button></div>${D.ses.length?D.ses.slice().sort((a,b)=>b.at.localeCompare(a.at)).slice(0,40).map(x=>{const f=F(x.cid);return`<div class="t"><b>${fd(x.date)} · ${E(f?f[0].name:'')}</b>${x.f?' ⏱':''}<br>${E(f?f[1].t:'')}${x.por?' — '+E(x.por):''}<br><small>${fm(x.dur)} · ${x.b}% → ${x.a}%${x.n?' · '+E(x.n):''}</small></div>`}).join(''):'<p class="m">No sessions recorded yet</p>'}</div>`}
+const cv=r=>r.map(x=>x.map(y=>'"'+String(y==null?'':y).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\n');
+function csvM(t,r){M(`<h2>${t} CSV</h2><small>Copy and paste into a .csv file or a spreadsheet.</small><textarea id="bj" rows="8">${E(cv(r))}</textarea><div class="r"><button class="g" data-a="x">Close</button><button class="b" data-a="cp">Select all</button></div>`)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,i=b.dataset.i;
+if(a=='tab'){const q=$('#v');q.classList.remove('in');void q.offsetWidth;q.classList.add('in')}else if(a=='bt')toast(v);else if(a=='cm'){CM+=+v;R()}else if(a=='cd'){CD=v;R()}else if(a=='rvd'){F(i)[1].rs[+b.dataset.j].x=1;sv();R()}
+else if(a=='csc')csvM('Chapters',[['Subject','Chapter','Status','Progress %','Started','Completed','Last studied','Needs revision','Study minutes','Notes']].concat(D.subs.flatMap(s=>s.ch.map(c=>[s.name,c.t,['Not Started','In Progress','Completed'][c.s],pr(c),c.sd||'',c.s==2&&c.dn.length?ymd(new Date(c.dn[c.dn.length-1])):'',c.ls||'',c.r?'Yes':'No',tm(D.ses.filter(x=>x.cid==c.id)),c.n]))))
+else if(a=='css')csvM('Sessions',[['Date','Subject','Chapter','Topic','Minutes','Before %','After %','Confidence','Notes','Focus timer']].concat(D.ses.slice().sort((x,y)=>x.at.localeCompare(y.at)).map(x=>{const f=F(x.cid);return[x.date,f?f[0].name:'',f?f[1].t:'',x.por,x.dur,x.b,x.a,x.cf||'',x.n,x.f?'Yes':'No']})))
+else if(a=='snap'){let d;try{d=JSON.parse(localStorage.getItem(K+'-bak'))}catch(x){}if(!valid(d))return toast('No snapshot available yet');ask('Replace current data with the last daily snapshot?',()=>{D=Object.assign(def(),d);D.set=Object.assign(def().set,d.set);D.lr=D.lr||{};sv();R()},undefined,'Restore')}});
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset.c,v=t.value,n=Math.max(0,Math.round(+v||0));if(!k)return;
+if(k=='gdm')D.g.dm=Math.min(1440,n);else if(k=='gwc')D.g.wc=Math.min(50,n);else if(k=='gs')D.g.sub[t.dataset.s]=Math.min(20,n);else if(k=='ac')D.set.ac=v;else return;sv();R()});
+document.addEventListener('input',e=>{if(e.target.id!='sq')return;SQ=e.target.value;const p=e.target.selectionStart;R();const q=$('#sq');q.focus();q.setSelectionRange(p,p)});
+R();setInterval(tick,30000);
+</script>
+<script>
+/* FOCUS UPGRADE – paste inside a new <script> block right after the main script, before </body> */
+(()=>{
+const LK='study-fx-live',TH=[['mid','Midnight'],['lime','Lime Focus'],['wht','Minimal White'],['amo','AMOLED']],CI=603.19,cl=(n,a,b)=>Math.min(b,Math.max(a,n));
+const fx=()=>{D.fx=Object.assign({th:'mid',st:0,pr:0,bl:0,pl:25,sb:5,lb:15,h:[],bs:{},ub:[]},D.fx);return D.fx};
+let S={m:'p',ph:'f',run:0,mk:0,pe:0,tot:0,live:0,fs:0,pf:null,cd:1500},AX,WL;
+try{Object.assign(S,JSON.parse(localStorage.getItem(LK))||{})}catch(e){}
+const base=()=>S.m=='p'?fx().pl*60:S.m=='c'?S.cd:0;
+if(!S.live&&S.ph=='f')S.tot=base();
+const ps=()=>{try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}try{if(S.run&&!WL&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>WL=l).catch(()=>{});else if(!S.run&&WL){WL.release();WL=null}}catch(e){}};
+function bank(){if(!S.run)return;const n=Date.now();let d=Math.max(0,(n-S.mk)/1000);S.mk=n;if(S.tot&&S.pe+d>S.tot)d=S.tot-S.pe;S.pe+=d;if(S.ph=='f')S.fs+=d;else{const b=fx().bs,k=td();b[k]=(b[k]||0)+d}}
+const rem=()=>S.tot?Math.max(0,Math.ceil(S.tot-S.pe-1e-6)):Math.floor(S.pe);
+const ft=s=>{const h=Math.floor(s/3600);return((h||(S.m=='s'&&S.ph=='f'))?pad(h)+':':'')+pad(Math.floor(s%3600/60))+':'+pad(s%60)};
+const lk=()=>{const f=fx(),q=S.ph=='b'?S.pf:S;return !!(f.st&&q&&(S.ph=='b'||S.live)&&q.tot&&q.pe<q.tot)};
+const H=()=>fx().h.concat(D.ses.filter(x=>x.f&&!x.fx).map(x=>({date:x.date,sec:x.dur*60,pom:0})));
+const hs=(a,b)=>H().filter(x=>x.date>=a&&x.date<=b).reduce((q,x)=>q+x.sec,0);
+function stk(){const s=new Set(H().map(x=>x.date));let c=0,d=new Date();if(!s.has(ymd(d)))d.setDate(d.getDate()-1);while(s.has(ymd(d))){c++;d.setDate(d.getDate()-1)}let b=0,u=0;[...s].sort().forEach((k,i,a)=>{u=i&&dd(a[i-1],k)==1?u+1:1;b=Math.max(b,u)});return[c,b]}
+function ach(){const h=H(),T=h.reduce((q,x)=>q+x.sec,0)/60,L=Math.max(0,...h.map(x=>x.sec))/60,B=stk()[1];return[['🌱','First 30 Minutes',L,30,'min'],['⏱','First Hour',T,60,'min'],['🎯','Focus Master',T,120,'min'],['⚡','Deep Worker',T,180,'min'],['🎓','Dedicated Student',T,300,'min'],['🔥','Consistency',B,3,'days'],['🏆','Focus Champion',B,7,'days']]}
+function chk(){const u=fx().ub;ach().forEach(a=>{if(a[2]>=a[3]&&!u.includes(a[1])){u.push(a[1]);toast('🏆 Unlocked: '+a[1])}});sv()}
+function beep(){try{AX=AX||new(window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(t=>{const o=AX.createOscillator(),g=AX.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(AX.destination);o.start(AX.currentTime+t);o.stop(AX.currentTime+t+.15)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}try{Notification.permission=='granted'&&new Notification('Study Tracker',{body:S.ph=='f'?'Focus complete':'Break over'})}catch(e){}}
+function save(done){const sec=Math.round(S.fs);S.fs=0;if(sec<60)return toast('Under a minute – not saved');const id=uid();fx().h.push({id,date:td(),sec,mode:S.m,pom:done&&S.m=='p'?1:0,at:new Date().toISOString()});if(TM.cid&&F(TM.cid)){addS(TM.cid,Math.round(sec/60),'Focus timer',1);D.ses[D.ses.length-1].fx=id}chk();toast('Saved '+fm(Math.round(sec/60)))}
+function endS(){bank();S.run=0;save(0);S.live=0;S.pe=0;S.fs=0;S.tot=base();sv();ps();R()}
+function endBr(){bank();S.run=0;if(S.pf){Object.assign(S,{m:S.pf.m,pe:S.pf.pe,tot:S.pf.tot,ph:'f',pf:null});toast('Back to your focus session – tap Resume')}else{S.ph='f';S.pe=0;S.tot=base()}sv();ps();R()}
+function fin(){S.run=0;beep();if(S.ph=='b')return endBr();const p=S.m=='p';save(1);S.live=0;S.pe=0;S.fs=0;S.tot=base();sv();ps();R();if(p){const n=H().filter(x=>x.pom&&x.date==td()).length;toast('Pomodoro #'+n+' done – start a '+(n%4?'short':'long')+' break when ready')}}
+function tg(){if(S.run){bank();S.run=0}else{if(S.ph=='f'&&!S.live){S.pe=0;S.fs=0;S.tot=base();if(S.m!='s'&&!S.tot)return toast('Set a duration first')}if(S.ph=='f')S.live=1;S.run=1;S.mk=Date.now();try{AX=AX||new(window.AudioContext||window.webkitAudioContext)();Notification.permission=='default'&&Notification.requestPermission()}catch(e){}if(fx().bl&&S.ph=='f'&&S.fs<1)toast('Reminder: switch on Do Not Disturb')}sv();ps();R()}
+window.FX={get:()=>S,off:()=>{if(S.ph=='b')endBr();endS()}};
+function upd(){const t=$('#fxt');if(t){t.textContent=ft(rem());const r=$('#fxr');if(r)r.style.strokeDashoffset=CI*(1-cl(S.tot?S.pe/S.tot:(S.pe%3600)/3600,0,1))}}
+function info(k){M(k=='bl'?`<h2>Block distractions</h2><p><b>Web app (what this does):</b> shows a reminder when you start a session. A web page cannot silence other apps, so nothing is changed on your device.</p><p><b>To actually silence notifications on Android:</b> Settings → Sound → Do Not Disturb, or Digital Wellbeing → Focus mode. Turn it off yourself afterwards.</p><p><b>Native app only:</b> request Do Not Disturb access (ACCESS_NOTIFICATION_POLICY, granted by you in Settings), save the current interruption filter, set it for the session, and restore it when the session ends.</p><button class="b" data-a="x">Got it</button>`:`<h2>Focus protection</h2><p><b>Web app (what this does):</b> a lock indicator, a warning when you try to leave the Focus screen mid-session, and a browser prompt before closing the tab. A web app <b>cannot</b> stop uninstalling or closing it.</p><p><b>Supported Android options:</b> Screen pinning (Settings → Security → App pinning; unpin any time with the system gesture), Digital Wellbeing focus mode / app timers, or Family Link if a guardian manages the device.</p><p>The device owner always stays in control.</p><button class="b" data-a="x">Got it</button>`)}
+window.foc=function(){const f=fx(),lv=S.live,br=S.ph=='b',lock=lk(),sw=S.m=='s',h=H(),tot=h.reduce((q,x)=>q+x.sec,0),w=wr(0),bs=f.bs,bt=Object.values(bs).reduce((q,x)=>q+x,0),pm=h.filter(x=>x.pom).length,A=ach(),un=A.filter(a=>a[2]>=a[3]).length,sk=stk(),mn=s=>fm(Math.round(s/60)),P=S.tot?S.pe/S.tot:(S.pe%3600)/3600,dis=lv||br?' disabled':'',cd=S.cd;
+if(!TM.cid||!F(TM.cid)){const a=act(D.subs.find(x=>x.id==TM.sid))[0];TM.cid=a?a.id:''}
+const ni=(k,v,mi,ma)=>`<input type="number" min="${mi}" max="${ma}" value="${v}" data-f="${k}"${dis}>`,tgl=(k,l,d,dd2)=>`<label style="display:flex;gap:8px;align-items:center;color:var(--fg)"><input type="checkbox" data-f="${k}"${f[k]?' checked':''}${dd2?' disabled':''}> <b>${l}</b> <button class="g" data-a="f_info" data-v="${k}" style="min-height:28px;padding:0 8px;margin-left:auto${k=='st'?';display:none':''}">ⓘ</button></label><small>${d}</small>`;
+return`<div class="fx" data-ft="${f.th}"><div class="ch">${TH.map(([k,n])=>`<button class="g ${f.th==k?'on':''}" data-a="f_th" data-v="${k}">${n}</button>`).join('')}</div>
+<div class="ch" style="justify-content:center">${[['p','Pomodoro'],['s','Stopwatch'],['c','Countdown']].map(([k,n])=>`<button class="g ${S.m==k?'on':''}" data-a="f_md" data-v="${k}"${dis}>${n}</button>`).join('')}</div>
+<div style="position:relative;width:240px;max-width:100%;margin:10px auto"><svg viewBox="0 0 220 220" style="width:100%;transform:rotate(-90deg)"><circle cx="110" cy="110" r="96" fill="none" stroke="var(--bd)" stroke-width="10"/><circle id="fxr" class="ring" cx="110" cy="110" r="96" fill="none" stroke="var(--ac)" stroke-width="10" stroke-linecap="round" stroke-dasharray="603.19" style="stroke-dashoffset:${CI*(1-cl(P,0,1))}"/></svg><div style="position:absolute;inset:0;display:grid;place-content:center;text-align:center"><div id="fxt" style="font-size:46px;font-weight:800;font-variant-numeric:tabular-nums">${ft(rem())}</div><small>${br?'☕ Break':sw?'Stopwatch':S.m=='p'?'Pomodoro focus':'Countdown'}${lock?' · 🔒 strict':''}</small></div></div>
+<p style="text-align:center;margin:0 0 8px"><small>Focused this session ${mn(S.fs)}${S.m=='p'?' · Pomodoros today '+h.filter(x=>x.pom&&x.date==td()).length:''}</small></p>
+<div class="g2"><button class="fb" data-a="f_tg">${S.run?'Pause':lv||br?'Resume':'Start'}</button><button class="g" data-a="f_sv"${lock||!lv&&!br?' disabled':''}>${sw?'Stop &amp; save':'End &amp; save'}</button></div>
+<div class="g2" style="margin-top:8px"><button class="g" data-a="f_rs"${lock||!lv&&!br?' disabled':''}>Reset</button>${f.st&&(lv||br)?'<button class="g" data-a="f_em" style="border-color:var(--warn);color:var(--warn)">Emergency exit</button>':'<span></span>'}</div>
+${br?`<div class="c"><b>☕ On break</b> <small>${S.pf?'Your focus session is paused and waits for you':'Standalone break'}</small><p><button class="g" data-a="f_eb">End break${S.pf?' &amp; return to focus':''}</button></p></div>`:`<div class="c"><b>☕ BREAK</b> <small>Manual · tracked separately from study time</small><div class="ch"><button class="g" data-a="f_br" data-v="5">5 min</button><button class="g" data-a="f_br" data-v="10">10 min</button><button class="g" data-a="f_br" data-v="c">Custom</button>${S.m=='p'?`<button class="g" data-a="f_br" data-v="${f.sb}">Short ${f.sb}m</button><button class="g" data-a="f_br" data-v="${f.lb}">Long ${f.lb}m</button>`:''}</div></div>`}
+<div class="c">${S.m=='p'?`<div class="g2"><div><label>Focus (min)</label>${ni('pl',f.pl,1,180)}</div><div><label>Short break</label>${ni('sb',f.sb,1,60)}</div><div><label>Long break</label>${ni('lb',f.lb,1,90)}</div></div>`:S.m=='c'?`<label>Quick presets</label><div class="ch">${[5,10,15,25,45,60].map(n=>`<button class="g ${cd==n*60?'on':''}" data-a="f_pre" data-v="${n}"${dis}>${n}m</button>`).join('')}</div><div class="g2"><div><label>Hours</label><input type="number" id="fch" min="0" max="23" value="${Math.floor(cd/3600)}" data-f="cu"${dis}></div><div><label>Minutes</label><input type="number" id="fcm" min="0" max="59" value="${Math.floor(cd%3600/60)}" data-f="cu"${dis}></div></div>`:'<small>Counts up. Pause, resume, then Stop &amp; save to record the session.</small>'}
+<label>Subject</label><select data-f="sub">${D.subs.map(x=>`<option value="${x.id}"${x.id==TM.sid?' selected':''}>${E(x.name)}</option>`).join('')}</select><label>Chapter</label><select data-f="chp">${copts(TM.sid,TM.cid)}</select></div>
+<div class="c">${tgl('st','Strict mode','Disables End/Reset until a timed session finishes. Not applied to the open-ended stopwatch. Emergency exit stays available.',lock)}<hr style="border:0;border-top:1px solid var(--bd)">${tgl('bl','Block distractions','Reminder only on web – see ⓘ for how to silence notifications on Android.')}<hr style="border:0;border-top:1px solid var(--bd)">${tgl('pr','Focus protection','Leave-warnings and lock indicator. Cannot prevent uninstalling – see ⓘ.')}</div>
+<div class="c"><h2>Focus statistics</h2><div class="g2">${[['Today',mn(hs(td(),td()))],['This week',mn(hs(w[0],w[1]))],['This month',mn(hs(td().slice(0,7)+'-01',td().slice(0,7)+'-31'))],['Total',(tot/3600).toFixed(1)+' h'],['Pomodoros',pm],['Avg session',h.length?mn(tot/h.length):'—'],['Longest',mn(Math.max(0,...h.map(x=>x.sec)))],['Streak',sk[0]+' d (best '+sk[1]+')'],['Break today',mn(bs[td()]||0)],['Break total',mn(bt)],['Sessions',h.length],['Badges',un+'/'+A.length]].map(([l,v])=>`<div><small>${l}</small><div><b style="font-size:18px">${v}</b></div></div>`).join('')}</div><small>Break time is never counted as study time.</small></div>
+<div class="c"><h2>Achievements</h2>${A.map(([ic,n,v,g,u])=>{const o=v>=g;return`<div class="r" style="opacity:${o?1:.65}"><span>${o?ic:'🔒'} <b>${n}</b></span><small>${o?'Unlocked':Math.floor(v)+'/'+g+' '+u}</small></div>${bar(Math.round(cl(v/g,0,1)*100))}`}).join('')}</div></div>`};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a="tab"]');if(!b||b.dataset.v=='f'||!(S.live||S.ph=='b')||!(fx().pr||fx().st))return;e.stopImmediatePropagation();e.preventDefault();ask('A focus session is active'+(lk()?' in strict mode':'')+'. It keeps running in the background. Leave the Focus screen?',()=>{T=b.dataset.v;X();R();scrollTo(0,0)},undefined,'Leave')},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a^="f_"]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v,f=fx();
+if(a=='f_tg')tg();
+else if(a=='f_md'){if(S.live||S.ph=='b')return toast('End the current session first');S.m=v;S.pe=0;S.tot=base();ps();R()}
+else if(a=='f_pre'){if(S.live)return;S.cd=+v*60;S.tot=S.cd;sv();ps();R()}
+else if(a=='f_sv'){if(lk())return toast('Strict mode: finish the timer or use Emergency exit');if(S.ph=='b')endBr();endS()}
+else if(a=='f_rs'){if(lk())return toast('Strict mode is on');ask('Discard this session?',()=>{if(S.ph=='b')endBr();bank();S.run=0;S.fs=0;S.live=0;S.pe=0;S.tot=base();sv();ps();R()},undefined,'Discard')}
+else if(a=='f_em')ask('Emergency exit ends the session now. Time focused so far is saved.',()=>{if(S.ph=='b')endBr();endS()},undefined,'End session');
+else if(a=='f_br'){const go=m=>{bank();if(S.ph=='b')return;S.pf=S.live?{m:S.m,pe:S.pe,tot:S.tot}:null;S.ph='b';S.tot=m*60;S.pe=0;S.run=1;S.mk=Date.now();sv();ps();R()};if(v=='c')ask('Break length in minutes (1–120)',x=>{const n=+x;n>=1&&n<=120?go(Math.round(n)):toast('Enter 1–120')},'15','Start break');else go(+v)}
+else if(a=='f_eb')endBr();
+else if(a=='f_th'){f.th=v;sv();R()}
+else if(a=='f_info')info(v)});
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset.f;if(!k)return;const f=fx(),v=t.value,n=Math.round(+v)||0;
+if(k=='sub'){TM.sid=v;const a=act(D.subs.find(x=>x.id==v))[0];TM.cid=a?a.id:''}else if(k=='chp')TM.cid=v;
+else if(k=='st'||k=='pr'||k=='bl'){f[k]=t.checked?1:0;if(t.checked&&k!='st')info(k)}
+else if(k=='pl'||k=='sb'||k=='lb')f[k]=cl(n,1,k=='pl'?180:90);
+else if(k=='cu')S.cd=Math.max(60,cl(+$('#fch').value||0,0,23)*3600+cl(+$('#fcm').value||0,0,59)*60);
+sv();if(!S.live&&S.ph=='f')S.tot=base();ps();R()});
+addEventListener('beforeunload',e=>{if((fx().st||fx().pr)&&(S.live||S.ph=='b')){e.preventDefault();e.returnValue=''}});
+document.addEventListener('visibilitychange',()=>{bank();upd()});
+const st=document.createElement('style');st.textContent=`.fx{border-radius:22px;padding:14px;margin:10px 0;background:var(--bg);color:var(--fg);border:1px solid var(--bd);transition:background .4s,color .4s}.fx[data-ft=mid]{--bg:#0B0B0C;--fg:#FFFFFF;--card:rgba(255,255,255,.06);--bd:rgba(255,255,255,.13);--mut:rgba(255,255,255,.62);--ac:#C6F432;--on:#0B0B0C}.fx[data-ft=lime]{--bg:#C6F432;--fg:#0B0B0C;--card:rgba(11,11,12,.09);--bd:rgba(11,11,12,.25);--mut:rgba(11,11,12,.7);--ac:#0B0B0C;--on:#C6F432}.fx[data-ft=wht]{--bg:#FFFFFF;--fg:#0B0B0C;--card:rgba(11,11,12,.045);--bd:rgba(11,11,12,.14);--mut:rgba(11,11,12,.62);--ac:#0B0B0C;--on:#FFFFFF}.fx[data-ft=amo]{--bg:#000;--fg:#FFFFFF;--card:rgba(255,255,255,.07);--bd:rgba(255,255,255,.14);--mut:rgba(255,255,255,.62);--ac:#C6F432;--on:#000}.fx .ring{transition:stroke-dashoffset .3s linear}.fx .fb{min-height:48px;border:0;border-radius:14px;background:var(--ac);color:var(--on);font-weight:800;cursor:pointer;transition:transform .12s}.fx .fb:active{transform:scale(.96)}.fx .on{background:var(--ac)!important;color:var(--on)!important}.fx .bar i{background:var(--ac)}.fx button:disabled,.fx input:disabled{opacity:.4;cursor:not-allowed}`;document.head.appendChild(st);
+
+const R0=window.R;window.R=function(){R0();upd()};
+setInterval(()=>{if(!S.run)return;bank();if(S.tot&&S.pe>=S.tot-.001){fin();return}upd()},250);
+if(S.run){bank();if(S.tot&&S.pe>=S.tot-.001)fin()}
+R();
+})();
+</script><style>
+/* SPOTLIGHT NAV */
+#nv.sp{--sp1:#0ABAB5;--sp2:#81D8D0;background:linear-gradient(180deg,rgba(32,38,40,.72),rgba(8,10,11,.82));border:1px solid rgba(255,255,255,.13);box-shadow:0 12px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14),inset 0 -10px 22px rgba(10,186,181,.05);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:root[data-t=light] #nv.sp{background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(232,246,245,.86));border-color:rgba(11,11,12,.12);box-shadow:0 10px 28px rgba(11,60,58,.18),inset 0 1px 0 #fff}
+#nv.sp button{position:relative;z-index:1;min-height:54px;color:var(--mut);-webkit-tap-highlight-color:transparent;transition:color .2s,transform .12s}
+#nv.sp button.on{background:transparent!important;color:var(--fg)!important}
+#nv.sp button.sp-lit{color:var(--fg)!important}
+#nv.sp button:focus-visible{outline:2px solid var(--sp1);outline-offset:-2px}
+#nv.sp button span{display:inline-block;transition:transform .35s cubic-bezier(.34,1.56,.64,1),filter .2s}
+#nv.sp button.sp-lit span{transform:translateY(-1px) scale(1.18);filter:drop-shadow(0 0 3px var(--sp2)) drop-shadow(0 0 9px var(--sp1))}
+.sp-clip{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;contain:strict}
+.sp-beam{position:absolute;top:0;bottom:0;left:0;width:var(--spw,80px);will-change:transform;opacity:0;transition:opacity .25s}
+.sp-beam.ready{opacity:1}
+.sp-beam i{position:absolute;display:block}
+.sp-cone{top:0;bottom:0;left:-18%;right:-18%;filter:blur(4px)}
+.sp-cone:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(129,216,208,.62),rgba(10,186,181,.26) 55%,rgba(10,186,181,0));-webkit-clip-path:polygon(33% 0,67% 0,96% 100%,4% 100%);clip-path:polygon(33% 0,67% 0,96% 100%,4% 100%)}
+.sp-pool{left:0;right:0;bottom:-14px;height:30px;background:radial-gradient(ellipse at center,rgba(129,216,208,.45),rgba(10,186,181,.16) 45%,transparent 70%)}
+.sp-edge{top:0;left:26%;right:26%;height:3px;border-radius:0 0 6px 6px;background:linear-gradient(90deg,var(--sp1),#d9fffb 50%,var(--sp1));box-shadow:0 0 6px var(--sp2),0 0 14px var(--sp1),0 3px 18px var(--sp1)}
+:root[data-t=light] .sp-cone:before{background:linear-gradient(180deg,rgba(10,186,181,.48),rgba(129,216,208,.28) 60%,rgba(129,216,208,0))}
+:root[data-t=light] .sp-edge{background:var(--sp1)}
+:root[data-t=light] #nv.sp button.sp-lit span{filter:drop-shadow(0 0 4px var(--sp1)) drop-shadow(0 0 8px var(--sp2))}
+@media(min-width:700px){#nv.sp{width:620px;padding:8px;border-radius:26px}#nv.sp button{min-height:60px;font-size:12px}#nv.sp span{font-size:19px}#ts{bottom:104px}}
+</style>
+<script>
+(()=>{
+const nav=document.getElementById('nv');if(!nav)return;
+const btns=[...nav.querySelectorAll('button')],calm=matchMedia('(prefers-reduced-motion: reduce)');
+nav.classList.add('sp');
+const clip=document.createElement('div');clip.className='sp-clip';clip.setAttribute('aria-hidden','true');
+clip.innerHTML='<div class="sp-beam"><i class="sp-cone"></i><i class="sp-pool"></i><i class="sp-edge"></i></div>';
+nav.prepend(clip);const beam=clip.firstChild;
+let mid=[],w=0,x=0,v=0,goal=0,follow=false,raf=0,last=0,lit=null,placed=false;
+const active=()=>Math.max(0,btns.findIndex(b=>b.classList.contains('on')));
+function light(){let n=0;mid.forEach((m,i)=>{if(Math.abs(m-x)<Math.abs(mid[n]-x))n=i});if(btns[n]!==lit){lit&&lit.classList.remove('sp-lit');lit=btns[n];lit.classList.add('sp-lit')}}
+function draw(){const s=calm.matches?0:Math.min(Math.abs(v)/3500,.28);beam.style.transform='translate3d('+(x-w/2).toFixed(2)+'px,0,0) scaleX('+(1+s).toFixed(3)+')';light()}
+function frame(t){
+ let dt=Math.min((t-last)/1000,.05);last=t;
+ const k=follow?800:340,c=follow?48:27;
+ while(dt>0){const h=Math.min(dt,1/120);v+=(k*(goal-x)-c*v)*h;x+=v*h;dt-=h}
+ if(Math.abs(goal-x)<.1&&Math.abs(v)<2){x=goal;v=0;raf=0}else raf=requestAnimationFrame(frame);
+ draw()}
+function to(p){goal=p;if(calm.matches||!placed){cancelAnimationFrame(raf);raf=0;x=p;v=0;draw();return}if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
+const home=()=>{follow=false;if(w)to(mid[active()])};
+function measure(){if(!btns[0].offsetWidth)return;w=btns[0].offsetWidth;mid=btns.map(b=>b.offsetLeft+b.offsetWidth/2);nav.style.setProperty('--spw',w+'px');placed=false;follow=false;to(mid[active()]);placed=true;beam.classList.add('ready')}
+function move(e){if(!w)return;if(e.pointerType!=='mouse'&&e.type==='pointermove'&&!follow)return;follow=true;const p=e.clientX-nav.getBoundingClientRect().left-nav.clientLeft;to(Math.max(mid[0],Math.min(mid[mid.length-1],p)))}
+nav.addEventListener('pointerdown',move,{passive:true});
+nav.addEventListener('pointermove',move,{passive:true});
+nav.addEventListener('pointerleave',home);
+nav.addEventListener('pointercancel',home);
+addEventListener('pointerup',e=>{if(follow&&(e.pointerType!=='mouse'||!nav.contains(e.target)))home()},{passive:true});
+addEventListener('blur',home);
+new MutationObserver(()=>{if(!follow)home()}).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
+if(window.ResizeObserver)new ResizeObserver(measure).observe(nav);else addEventListener('resize',measure);
+measure();
+})();
+</script>
+<script>
+/* Version 2: subjects, focus reminders, social links */
+(()=>{
+const old=sett;
+sett=()=>old()+`<div class="c"><h2>Subjects</h2>${D.subs.map(u=>`<div style="display:flex;gap:8px;margin:6px 0"><input value="${E(u.name)}" maxlength="40" data-sn="${E(u.id)}" aria-label="Subject name" style="flex:1;min-width:0">${u.id.startsWith('u_')?`<button class="g" data-v2="del" data-id="${E(u.id)}">Remove</button>`:''}</div>`).join('')}<div style="display:flex;gap:8px"><input id="v2n" maxlength="40" placeholder="New subject" style="flex:1;min-width:0"><button class="b" data-v2="add">Add subject</button></div></div>
+<div class="c"><h2>Follow me</h2><p><a style="color:var(--ac)" target="_blank" rel="noopener" href="https://www.instagram.com/0mkar.bhujbal?gwpx=MXQ3MmJudTloZW5ldA==">Instagram: @0mkar.bhujbal</a></p><p><a style="color:var(--ac)" target="_blank" rel="noopener" href="https://youtube.com/@padhleomkar_official">YouTube: @padhleomkar_official</a></p></div>`;
+const taken=(n,id)=>D.subs.some(u=>u.id!=id&&u.name.toLowerCase()==n.toLowerCase());
+document.addEventListener('change',e=>{const id=e.target.dataset.sn;if(!id)return;const u=D.subs.find(x=>x.id==id),n=e.target.value.trim();
+if(!n||taken(n,id)){e.target.value=u.name;return toast('Enter a unique name')}u.name=n;sv();toast('Subject renamed')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v2]');if(!b)return;const k=b.dataset.v2;
+if(k=='add'){const n=$('#v2n').value.trim();if(!n||taken(n))return toast('Enter a unique name');D.subs.push({id:'u_'+uid(),name:n,ch:[]});sv();R();toast('Subject added')}
+if(k=='del'){const id=b.dataset.id;if(D.ses.some(x=>x.sid==id))return toast('This subject has study history. Rename it instead');
+ask('Remove this subject and its chapters?',()=>{D.subs=D.subs.filter(x=>x.id!=id);if(SB==id)SB=D.subs[0].id;sv();X();R()},undefined,'Remove')}});
+
+let on=false,since=0,note;
+const send=(t,o)=>{try{if('Notification' in window&&Notification.permission=='granted')return new Notification(t,o)}catch(e){}};
+function tick2(){const run=!!FX.get().run,A=window.AndroidFocus;
+if(run!=on){on=run;since=Date.now();
+if(A)run?A.show():A.hide();
+else{if(note){note.close();note=null}if(run)note=send('Focus Mode is on',{tag:'focus',requireInteraction:true})}}
+if(run&&!A&&Date.now()-since>=18e5){since=Date.now();toast('Focus Mode is still running');send('Focus Mode is still running',{tag:'focus30'})}}
+setInterval(tick2,1000);
+})();
+</script>
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-accent="lime">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A0A0A" />
+  <title>Study Tracker — by Omkar Bhujbal</title>
+  <link rel="icon" href="assets/icon-512.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Persistent Top Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="brand-row">
+          <span class="status-dot"></span>
+          <h1 class="app-title">Study Tracker</h1>
+        </div>
+        <div class="brand-sub">by Omkar Bhujbal</div>
+        <div class="board-countdown" id="boardCountdown">59 days 6 hrs to boards</div>
+      </div>
+      <div class="header-right">
+        <div class="live-clock" id="liveClock">Thu, 10 Dec, 2026 • 05:43 pm</div>
+        <div class="syllabus-target-label" id="headerTargetLabel">Syllabus target: 1 Jan 2027</div>
+      </div>
+    </header>
+
+    <!-- In-App Reminder Banner (Web fallback for background notifications) -->
+    <div class="reminder-banner hidden" id="reminderBanner">
+      <span id="reminderBannerText">Reminder: Time for your scheduled study check-in.</span>
+      <button type="button" class="banner-dismiss" id="dismissBannerBtn">Dismiss</button>
+    </div>
+
+    <!-- Main Scrollable Viewport -->
+    <main class="app-main" id="appMain">
+      <!-- ==================== 1. HOME VIEW ==================== -->
+      <section class="view active" id="view-home" aria-label="Home">
+        <article class="card">
+          <h2 class="card-title">Overall syllabus</h2>
+          <div class="hero-percent" id="homeOverallPercent">26%</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="homeOverallBar" style="width: 26%"></div>
+          </div>
+          <p class="card-meta" id="homeOverallMeta">22 of 97 chapters completed • 7 in progress</p>
+        </article>
+
+        <div class="subject-grid" id="homeSubjectGrid"></div>
+
+        <article class="card">
+          <h2 class="card-title">Today</h2>
+          <div id="homeTodayList" class="today-activity-list">
+            <p class="muted-text">No study activity logged yet</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2 class="card-title">Today's target</h2>
+          <div class="target-metric-row">
+            <span class="target-fraction" id="homeTargetFraction">0m / 3h 0m</span>
+            <span class="target-percent" id="homeTargetPercent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="homeTargetBar" style="width: 0%"></div>
+          </div>
+          <p class="card-meta" id="homeStreakBadges">Streak 0 days • 4/12 badges</p>
+        </article>
+      </section>
+
+      <!-- ==================== 2. SYLLABUS VIEW ==================== -->
+      <section class="view" id="view-syllabus" aria-label="Syllabus">
+        <div class="pill-scroller" id="syllabusSubjectPills"></div>
+        <div class="pill-scroller" id="syllabusStatusPills">
+          <button type="button" class="pill active" data-status="All">All</button>
+          <button type="button" class="pill" data-status="Not Started">Not Started</button>
+          <button type="button" class="pill" data-status="In Progress">In Progress</button>
+          <button type="button" class="pill" data-status="Completed">Completed</button>
+        </div>
+
+        <div class="syllabus-controls">
+          <input type="search" id="chapterSearchInput" class="input-field" placeholder="Search chapters" autocomplete="off" />
+          <div class="select-wrap">
+            <select id="chapterSortSelect" class="select-field" aria-label="Sort chapters">
+              <option value="order">Syllabus order</option>
+              <option value="progress-desc">Progress: High to Low</option>
+              <option value="progress-asc">Progress: Low to High</option>
+              <option value="revision">Needs revision first</option>
+              <option value="time-desc">Most study time</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="chapter-list" id="syllabusChapterList"></div>
+      </section>
+
+      <!-- ==================== 3. PLAN VIEW ==================== -->
+      <section class="view" id="view-plan" aria-label="Plan">
+        <article class="card">
+          <h2 class="card-title">Study planner</h2>
+          <p class="planner-line" id="plannerChaptersLeft">75 chapters left • 22 days to target</p>
+          <p class="planner-pace" id="plannerRequiredPace">Required pace: 3.41/day • 24/week</p>
+          <p class="planner-sub" id="plannerRecentPace">Recent pace (14 days): 1.57 chapters/day</p>
+          <p class="planner-sub" id="plannerEstFinish">Estimated finish: 27 Jan 2027 • behind target</p>
+          <p class="card-hint">Estimate = chapters left ÷ your actual completions over the last 14 days.</p>
+        </article>
+
+        <article class="card">
+          <h2 class="card-title">Targets</h2>
+          <label class="field-label" for="dailyTargetMinutesInput">Daily study target (minutes)</label>
+          <input type="number" id="dailyTargetMinutesInput" class="input-field" min="15" max="960" step="15" />
+
+          <label class="field-label" for="weeklyChaptersTargetInput" id="weeklyChaptersLabel">Weekly chapters target (0 done this week)</label>
+          <input type="number" id="weeklyChaptersTargetInput" class="input-field" min="1" max="50" />
+
+          <div class="field-label">Weekly chapters per subject</div>
+          <div id="weeklySubjectTargetsList" class="subject-target-rows"></div>
+        </article>
+
+        <article class="card">
+          <h2 class="card-title">Revision schedule</h2>
+          <p class="card-hint top-hint">Completing a chapter schedules revisions after 3, 7 and 21 days.</p>
+          <div id="revisionScheduleList" class="revision-list"></div>
+        </article>
+
+        <article class="card">
+          <div class="calendar-header">
+            <button type="button" class="icon-btn" id="calPrevMonthBtn" aria-label="Previous month">‹</button>
+            <h2 class="calendar-month-title" id="calMonthTitle">December 2026</h2>
+            <button type="button" class="icon-btn" id="calNextMonthBtn" aria-label="Next month">›</button>
+          </div>
+          <div class="calendar-weekdays" id="calWeekdays"></div>
+          <div class="calendar-grid" id="calDaysGrid"></div>
+          <p class="calendar-legend">Shade = study time • ✓ chapter completed • ↻ revision due</p>
+        </article>
+
+        <article class="card">
+          <h2 class="card-title" id="selectedDayTitle">10 Dec 2026</h2>
+          <p class="planner-line" id="selectedDayTarget">Study 0m of 3h 0m daily target</p>
+          <div id="selectedDayLogs" class="muted-text">Nothing recorded for this day</div>
+        </article>
+      </section>
+
+      <!-- ==================== 4. FOCUS VIEW ==================== -->
+      <section class="view" id="view-focus" aria-label="Focus">
+        <article class="card focus-card" id="focusMainCard">
+          <div class="pill-scroller" id="focusThemePills">
+            <button type="button" class="pill active" data-focus-theme="midnight">Midnight</button>
+            <button type="button" class="pill" data-focus-theme="lime">Lime Focus</button>
+            <button type="button" class="pill" data-focus-theme="white">Minimal White</button>
+            <button type="button" class="pill" data-focus-theme="amoled">AMOLED</button>
+          </div>
+
+          <div class="mode-tabs" id="focusModePills">
+            <button type="button" class="pill" data-focus-mode="pomodoro">Pomodoro</button>
+            <button type="button" class="pill active" data-focus-mode="stopwatch">Stopwatch</button>
+            <button type="button" class="pill" data-focus-mode="countdown">Countdown</button>
+          </div>
+
+          <!-- Optional Chapter Linker for Focus Session -->
+          <div class="focus-linker-row">
+            <div class="select-wrap">
+              <select id="focusSubjectSelect" class="select-field compact-select" aria-label="Focus Subject"></select>
+            </div>
+            <div class="select-wrap">
+              <select id="focusChapterSelect" class="select-field compact-select" aria-label="Focus Chapter"></select>
+            </div>
+          </div>
+
+          <!-- Countdown / Pomodoro Custom Duration Controls -->
+          <div class="timer-preset-row hidden" id="timerPresetRow">
+            <button type="button" class="mini-pill active" data-mins="25">25m</button>
+            <button type="button" class="mini-pill" data-mins="45">45m</button>
+            <button type="button" class="mini-pill" data-mins="60">60m</button>
+            <button type="button" class="mini-pill" data-mins="90">90m</button>
+          </div>
+
+          <div class="timer-ring-wrapper">
+            <svg class="timer-svg" viewBox="0 0 240 240">
+              <circle class="timer-ring-bg" cx="120" cy="120" r="106" />
+              <circle class="timer-ring-progress" id="timerRingProgress" cx="120" cy="120" r="106" />
+            </svg>
+            <div class="timer-center-text">
+              <div class="timer-digits" id="timerDisplay">00:00:00</div>
+              <div class="timer-mode-label" id="timerModeSub">Stopwatch</div>
+            </div>
+          </div>
+
+          <p class="focus-session-caption" id="focusSessionCaption">Focused this session 0m</p>
+
+          <div class="focus-btn-grid">
+            <button type="button" class="btn btn-accent" id="focusStartPauseBtn">Start</button>
+            <button type="button" class="btn btn-surface" id="focusStopSaveBtn" disabled>Stop &amp; save</button>
+            <button type="button" class="btn btn-surface" id="focusResetBtn">Reset</button>
+          </div>
+
+          <div class="break-box">
+            <div class="break-header">
+              <span>☕ <strong>BREAK</strong> <span class="muted-text">Manual • tracked separately from study time</span></span>
+            </div>
+            <div class="break-btn-row" id="breakPresetRow">
+              <button type="button" class="btn btn-surface" data-break="5">5 min</button>
+              <button type="button" class="btn btn-surface" data-break="10">10 min</button>
+              <button type="button" class="btn btn-surface" data-break="custom">Custom</button>
+            </div>
+            <div class="active-break-bar hidden" id="activeBreakBar">
+              <span id="breakCountdownText">Break active: 05:00</span>
+              <button type="button" class="mini-pill active" id="endBreakBtn">End break</button>
+            </div>
+          </div>
+
+          <div class="helper-box">
+            <p id="focusHelperText">Counts up. Pause, resume, then Stop &amp; save to record the session.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="stats-2col" id="focusStatsGrid"></div>
+          <p class="card-hint">Break time is never counted as study time.</p>
+        </article>
+
+        <article class="card">
+          <h2 class="card-title">Achievements</h2>
+          <div id="focusAchievementsList" class="achievement-bars-list"></div>
+        </article>
+      </section>
+
+      <!-- ==================== 5. REPORTS VIEW ==================== -->
+      <section class="view" id="view-reports" aria-label="Reports">
+        <article class="card">
+          <h2 class="card-title">Study hours</h2>
+          <div class="stats-2col" id="reportsHoursGrid"></div>
+          <p class="card-hint" id="reportsTimerTotal">Focus timer total: 6h 20m</p>
+        </article>
+
+        <article class="card">
+          <h2 class="card-title">This week vs last week</h2>
+          <div class="weekly-chart" id="weeklyComparisonChart"></div>
+          <p class="card-hint" id="chartDetailText">Faded = last week • tap a bar for details</p>
+          <p class="planner-line" id="weeklyCompareSummary">Study time 3h 9m vs 3h 11m (-1%)</p>
+          <p class="card-meta" id="weeklyCompareSub">Sessions 4 vs 3 • Chapters completed 0 vs 22</p>
+        </article>
+
+        <article class="card">
+          <h2 class="card-title">Consistency</h2>
+          <p class="planner-line" id="reportsConsistencyMain">Streak 0 days • Longest 2</p>
+          <p class="card-meta" id="reportsConsistencySub">Active days (last 30): 4/30 • Avg per active day 1h 35m</p>
+          <div class="progress-track">
+            <div class="progress-fill" id="reportsConsistencyBar" style="width: 13%"></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2 class="card-title">Hours by subject</h2>
+          <div id="reportsSubjectHoursList" class="subject-hours-list"></div>
+        </article>
+
+        <article class="card">
+          <h2 class="card-title">Achievements</h2>
+          <div id="reportsBadgePills" class="badge-pills-wrap"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header-row">
+            <h2 class="card-title">Study journal</h2>
+            <button type="button" class="btn btn-accent btn-sm" id="openAddJournalBtn">+ Add</button>
+          </div>
+          <div id="studyJournalList" class="journal-list"></div>
+        </article>
+      </section>
+
+      <!-- ==================== 6. SETTINGS VIEW ==================== -->
+      <section class="view" id="view-settings" aria-label="Settings">
+        <article class="card">
+          <label class="field-label" for="boardExamDateInput">Board exam date</label>
+          <input type="date" id="boardExamDateInput" class="input-field date-input" />
+
+          <label class="field-label" for="targetFinishDateInput">Target syllabus finish date</label>
+          <input type="date" id="targetFinishDateInput" class="input-field date-input" />
+        </article>
+
+        <article class="card">
+          <label class="checkbox-row">
+            <input type="checkbox" id="dailyReminderCheck" />
+            <span>Daily reminder</span>
+          </label>
+          <input type="time" id="dailyReminderTime" class="input-field time-input" value="20:30" />
+
+          <label class="checkbox-row mt-14">
+            <input type="checkbox" id="eveningReminderCheck" />
+            <span>Evening check-in reminder</span>
+          </label>
+          <input type="time" id="eveningReminderTime" class="input-field time-input" value="21:30" />
+
+          <p class="card-hint">
+            Notifications need browser permission and may not fire if the browser or phone suspends the app. If unavailable, an in-app banner appears when you open the app after reminder time.
+          </p>
+        </article>
+
+        <article class="card">
+          <label class="field-label" for="appearanceSelect">Appearance</label>
+          <div class="select-wrap">
+            <select id="appearanceSelect" class="select-field">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+            </select>
+          </div>
+
+          <label class="field-label" for="accentSelect">Accent colour</label>
+          <div class="select-wrap">
+            <select id="accentSelect" class="select-field">
+              <option value="lime">Lime</option>
+              <option value="cyan">Cyan</option>
+              <option value="amber">Amber</option>
+              <option value="violet">Violet</option>
+              <option value="rose">Rose</option>
+            </select>
+          </div>
+
+          <label class="field-label" for="weekStartSelect">Week starts on</label>
+          <div class="select-wrap">
+            <select id="weekStartSelect" class="select-field">
+              <option value="monday">Monday</option>
+              <option value="sunday">Sunday</option>
+            </select>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2 class="card-title">Data</h2>
+          <div class="data-btn-grid">
+            <button type="button" class="btn btn-surface" id="exportImportJsonBtn">Export / Import JSON</button>
+            <button type="button" class="btn btn-surface" id="exportCsvChaptersBtn">CSV: chapters</button>
+            <button type="button" class="btn btn-surface" id="exportCsvSessionsBtn">CSV: sessions</button>
+            <button type="button" class="btn btn-surface" id="restoreSnapshotBtn">Restore daily snapshot</button>
+            <button type="button" class="btn btn-surface btn-danger-text" id="resetAllDataBtn">Reset all data</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2 class="card-title">About</h2>
+          <p class="about-line"><strong>Study Tracker</strong> • Version 1</p>
+          <p class="about-line">Developer: <strong>Omkar Bhujbal</strong></p>
+          <p class="card-hint">Your data is stored only on this device.</p>
+        </article>
+      </section>
+    </main>
+
+    <!-- Persistent Bottom Floating Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Primary Navigation">
+      <button type="button" class="nav-item active" data-tab="home">
+        <span class="nav-glow"></span>
+        <svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" fill="#D97757"/><path d="M12 3l9 7.5h-2.5L12 5.1 5.5 10.5H3L12 3z" fill="#EF4444"/></svg>
+        <span class="nav-label">Home</span>
+      </button>
+
+      <button type="button" class="nav-item" data-tab="syllabus">
+        <span class="nav-glow"></span>
+        <svg class="nav-icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="4" rx="1.5" fill="#EF4444"/><rect x="4" y="10" width="16" height="4" rx="1.5" fill="#22C55E"/><rect x="4" y="16" width="16" height="4" rx="1.5" fill="#3B82F6"/></svg>
+        <span class="nav-label">Syllabus</span>
+      </button>
+
+      <button type="button" class="nav-item" data-tab="plan">
+        <span class="nav-glow"></span>
+        <svg class="nav-icon" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5" fill="#334155"/><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5V9H4V7.5z" fill="#EF4444"/><circle cx="8.5" cy="13" r="1" fill="#94A3B8"/><circle cx="12" cy="13" r="1" fill="#94A3B8"/><circle cx="15.5" cy="13" r="1" fill="#94A3B8"/><circle cx="8.5" cy="16.5" r="1" fill="#94A3B8"/><circle cx="12" cy="16.5" r="1" fill="#94A3B8"/></svg>
+        <span class="nav-label">Plan</span>
+      </button>
+
+      <button type="button" class="nav-item" data-tab="focus">
+        <span class="nav-glow"></span>
+        <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2.5h4M12 2.5v3M12 13V9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="nav-label">Focus</span>
+      </button>
+
+      <button type="button" class="nav-item" data-tab="reports">
+        <span class="nav-glow"></span>
+        <svg class="nav-icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5" fill="#CBD5E1"/><rect x="7" y="12" width="2.5" height="5" fill="#22C55E"/><rect x="10.75" y="8" width="2.5" height="9" fill="#EF4444"/><rect x="14.5" y="10" width="2.5" height="7" fill="#3B82F6"/></svg>
+        <span class="nav-label">Reports</span>
+      </button>
+
+      <button type="button" class="nav-item" data-tab="settings">
+        <span class="nav-glow"></span>
+        <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.94 2.5l-1.66-.3a7.1 7.1 0 0 0-.64-1.54l.98-1.38a.75.75 0 0 0-.08-.96l-1.36-1.36a.75.75 0 0 0-.96-.08l-1.38.98a7.1 7.1 0 0 0-1.54-.64l-.3-1.66A.75.75 0 0 0 13.26 3h-2.52a.75.75 0 0 0-.74.62l-.3 1.66a7.1 7.1 0 0 0-1.54.64l-1.38-.98a.75.75 0 0 0-.96.08L4.46 6.38a.75
+</body></html>
