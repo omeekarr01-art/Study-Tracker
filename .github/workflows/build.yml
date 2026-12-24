@@ -277,7 +277,7 @@ jobs:
               }
           }
           EOF
-
+          python3 patch.py
       - name: Build
         run: cd p && gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
