@@ -30,12 +30,37 @@ jobs:
           J=p/app/src/main/java/com/omkar/studytracker
           mkdir -p $J p/app/src/main/assets
           cp app.keystore p/app/
+          cp intro.gif splash.png p/app/src/main/assets/
+          R=p/app/src/main/res
+          mkdir -p $R/drawable-nodpi $R/drawable $R/mipmap-anydpi-v26 $R/values
+          cp logo.png $R/drawable-nodpi/logo.png
+          cat > $R/drawable/icon_fg.xml <<'EOF'
+          <inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/logo" android:inset="17%"/>
+          EOF
+          cat > $R/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@android:color/black"/>
+            <foreground android:drawable="@drawable/icon_fg"/>
+          </adaptive-icon>
+          EOF
+          cat > $R/values/styles.xml <<'EOF'
+          <resources>
+            <style name="App" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+              <item name="android:windowBackground">@android:color/black</item>
+            </style>
+          </resources>
+          EOF
 
           python3 - <<'EOF'
           s = open('index.html', encoding='utf-8').read()
           i = s.upper().find('<!DOCTYPE', 20)
           if i > 0:
               s = s[:i] + '</body></html>'
+          splash = ('<div id="spl" style="position:fixed;inset:0;z-index:999;background:#000 url(intro.gif) center/cover">'
+                    '<img src="splash.png" alt="" style="width:100%;height:100%;object-fit:contain;animation:spl .9s ease 1.5s both"></div>'
+                    '<style>@keyframes spl{from{opacity:0;transform:scale(1.08)}}</style>'
+                    '<script>setTimeout(function(){document.getElementById("spl").remove()},4000)</script>')
+          s = s.replace('<body>', '<body>' + splash, 1)
           open('p/app/src/main/assets/index.html', 'w', encoding='utf-8').write(s)
           EOF
 
@@ -73,7 +98,7 @@ jobs:
             <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
             <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
             <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
-            <application android:label="Study Tracker" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+            <application android:label="Study Tracker" android:icon="@mipmap/ic_launcher" android:theme="@style/App">
               <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
                   android:windowSoftInputMode="adjustResize"
                   android:configChanges="orientation|screenSize|keyboardHidden|uiMode">
